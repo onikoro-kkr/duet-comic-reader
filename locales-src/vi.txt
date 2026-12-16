@@ -1,0 +1,139 @@
+Có bản cập nhật
+Phiên bản v{v} đã ra mắt và đang được cài đặt. Chương trình sẽ khởi động lại khi tải xong.
+Đã tải xong. Khởi động lại để cập nhật sau {n} giây.
+Có bản cập nhật mới
+Đã tải phiên bản v{v}. Hãy cập nhật. Nếu không cập nhật bây giờ, bản này sẽ được cài khi bạn đóng chương trình.
+Phiên bản v{v} đã ra mắt. Với bản portable, hãy tải tệp mới từ trang tải xuống và thay thế.
+Đang tải… {p}%
+Cập nhật ngay
+Khởi động lại ngay
+Để sau
+Mở trang tải xuống
+tr. {n}
+Không thể mở thư mục:
+PC này
+Không có tên phù hợp.
+Thư mục này không có tệp truyện tranh.
+Bạn cũng có thể kéo tệp hoặc thư mục truyện tranh vào cửa sổ.
+Chọn một truyện
+để xem trang đầu tiên ở đây
+Đọc
+Mở thư mục
+Ổ đĩa
+Thư mục
+Thư mục có {n} ảnh
+Xem như truyện tranh
+Đang tải…
+Đọc tiếp (từ tr. {n})
+Đang tải trang đầu tiên…
+Tệp này không có ảnh
+Đã đọc đến tr. {n}
+Không thể mở tệp:
+Truyện tranh & ảnh
+Tất cả tệp
+Chưa có gì
+{a} / {n} tr.
+Xóa khỏi lịch sử
+Không tìm thấy tệp:
+Đọc tiếp từ tr. {n} (Home: về đầu)
+Không thể mở:
+Đã xóa ‘{name}’ khỏi lịch sử.
+Đã xóa toàn bộ {n} mục lịch sử.
+Hoàn tác
+Không đọc được tr. {n}
+Không có tệp trước đó
+Đây là trang đầu tiên.
+Tập trước: {name}
+Mở tập trước
+Thư viện
+Lật lùi thêm một lần để mở tập trước
+Đây là trang cuối cùng.
+Tập sau: {name}
+Mở tập sau
+Lật thêm một lần để mở tập sau
+Đây là tập cuối cùng trong thư mục này.
+Phải → trái (manga)
+Trái → phải (phương Tây)
+Đã tải sẵn tất cả
+Đã tải sẵn {a}/{n}
+Duet Trình đọc truyện tranh
+Kiểm tra cập nhật
+Phiên bản hiện tại {v}
+Đang kiểm tra…
+Bạn đang dùng bản mới nhất
+Không kiểm tra ở chế độ phát triển
+Kiểm tra lại
+Không kiểm tra được — hãy kiểm tra kết nối mạng
+Đang tải v{v}…
+Cập nhật (v{v})
+Nhấn để khởi động lại và cài ngay. Nếu không, bản này sẽ được cài khi đóng chương trình.
+Tải v{v}
+Với bản portable, hãy tải tệp mới từ trang tải xuống.
+Nhấn để tải, khởi động lại và cài đặt.
+Không cài được bản cập nhật. Hãy khởi động lại chương trình.
+Ngôn ngữ
+Đã bật tự động cập nhật. Phiên bản mới được kiểm tra khi khởi động và trong lúc chạy.
+Đã tắt tự động cập nhật. Chỉ kiểm tra khi bạn nhấn ‘Kiểm tra cập nhật’.
+Thư mục cha (Backspace)
+Tìm theo tên
+Sắp xếp — tập tiếp theo sau khi đọc xong cũng theo thứ tự này
+Kiểu xem
+Xem bìa
+Xem danh sách
+Cài đặt
+Xóa toàn bộ lịch sử và vị trí đang đọc
+Xóa truyện này khỏi lịch sử và quên vị trí đang đọc
+Thư viện (Esc)
+Hiển thị trang
+Một trang (1)
+Hai trang (2)
+Hướng đọc
+Từ phải sang trái — manga (R)
+Từ trái sang phải — phương Tây (R)
+Vừa khít
+Vừa màn hình (W)
+Vừa chiều rộng — cuộn lên xuống (W)
+Vừa chiều cao — trang lấp đầy chiều cao màn hình. Nếu tràn sang ngang, dùng Shift+con lăn hoặc thanh cuộn bên dưới (W)
+Toàn màn hình (F · F11 · nhấp đúp)
+Tập trước
+Tập sau
+Các trang đã tải sẵn
+Tên (A→Z · 1→9)
+Tên (ngược lại)
+Ngày sửa (mới nhất trước)
+Ngày sửa (cũ nhất trước)
+Kích thước (lớn nhất trước)
+Kích thước (nhỏ nhất trước)
+Mở tệp
+Trình đọc truyện tranh
+Đã đọc gần đây
+Xóa tất cả
+Vị trí
+Chọn thư mục…
+Từ đầu
+Hiện trong thư mục
+Xóa lịch sử đọc
+Kéo tệp truyện tranh (ZIP · CBZ · RAR · CBR · 7Z · PDF) hoặc ảnh vào cửa sổ để mở ngay. Ảnh sẽ mở cả thư mục của nó như một tập.
+Một trang
+Hai trang
+← Manga
+Phương Tây →
+Màn hình
+Chiều rộng
+Chiều cao
+Lật trang
+Lật trang bằng cách nhấp
+Nhấp vào bên trái hoặc bên phải màn hình để sang trang trước hoặc trang sau, nhấp chuột phải để về trang trước. Khi tắt, nhấp không có tác dụng.
+Đảo chiều con lăn
+Lăn xuống để về trang trước, lăn lên để sang trang sau. Cuộn ở chế độ ‘Chiều rộng’ cũng bị đảo.
+Cập nhật
+Tự động cập nhật
+Khi bật, phiên bản mới được kiểm tra và cài ngay khi khởi động, đồng thời kiểm tra định kỳ trong lúc chạy và thông báo. Khi tắt, chỉ kiểm tra khi bạn nhấn ‘Kiểm tra cập nhật’ ở góc dưới bên trái thư viện, và chỉ cài khi nhấn ‘Cập nhật’.
+Đóng
+Thả vào đây để mở
+Màn hình nền
+Tài liệu
+Tải xuống
+Ảnh
+Tệp này không có ảnh
+Không phải tệp PDF

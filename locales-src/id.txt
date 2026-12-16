@@ -1,0 +1,139 @@
+Pembaruan tersedia
+Versi v{v} sudah rilis dan sedang dipasang. Program akan dimulai ulang setelah unduhan selesai.
+Unduhan selesai. Memulai ulang untuk memperbarui dalam {n} detik.
+Ada pembaruan baru
+Versi v{v} sudah diunduh. Silakan perbarui. Jika tidak sekarang, pembaruan akan dipasang saat program ditutup.
+Versi v{v} sudah rilis. Untuk versi portabel, unduh file baru dari halaman unduhan lalu ganti.
+Mengunduh… {p}%
+Perbarui sekarang
+Mulai ulang sekarang
+Nanti
+Buka halaman unduhan
+hlm. {n}
+Tidak dapat membuka folder:
+PC Ini
+Tidak ada nama yang cocok.
+Tidak ada file komik di folder ini.
+Anda juga bisa menyeret file atau folder komik ke jendela.
+Pilih komik
+untuk melihat halaman pertamanya di sini
+Baca
+Buka folder
+Drive
+Folder
+Folder berisi {n} gambar
+Lihat sebagai komik
+Memuat…
+Lanjutkan (dari hlm. {n})
+Memuat halaman pertama…
+File ini tidak berisi gambar
+Dibaca sampai hlm. {n}
+Tidak dapat membuka file:
+Komik & gambar
+Semua file
+Belum ada
+{a} / {n} hlm.
+Hapus dari riwayat
+File tidak ditemukan:
+Melanjutkan dari hlm. {n} (Home: kembali ke awal)
+Tidak dapat dibuka:
+‘{name}’ dihapus dari riwayat.
+Semua {n} item riwayat telah dihapus.
+Urungkan
+Tidak dapat membaca hlm. {n}
+Tidak ada file sebelumnya
+Ini halaman pertama.
+Sebelumnya: {name}
+Buka sebelumnya
+Pustaka
+Mundur sekali lagi untuk membuka volume sebelumnya
+Ini halaman terakhir.
+Berikutnya: {name}
+Buka berikutnya
+Balik sekali lagi untuk membuka volume berikutnya
+Ini volume terakhir di folder ini.
+Kanan → kiri (manga)
+Kiri → kanan (barat)
+Semua halaman sudah dimuat
+Dimuat {a}/{n}
+Duet Pembaca Komik
+Periksa pembaruan
+Versi saat ini {v}
+Memeriksa…
+Anda memakai versi terbaru
+Tidak diperiksa dalam mode pengembangan
+Periksa lagi
+Tidak dapat memeriksa — periksa koneksi internet Anda
+Mengunduh v{v}…
+Perbarui (v{v})
+Klik untuk memulai ulang dan memasang sekarang. Jika tidak, akan dipasang saat program ditutup.
+Dapatkan v{v}
+Untuk versi portabel, unduh file baru dari halaman unduhan.
+Klik untuk mengunduh, memulai ulang, dan memasang.
+Pembaruan tidak dapat dipasang. Silakan mulai ulang program.
+Bahasa
+Pembaruan otomatis aktif. Versi baru diperiksa saat program dibuka dan selama berjalan.
+Pembaruan otomatis nonaktif. Hanya diperiksa saat Anda mengklik ‘Periksa pembaruan’.
+Folder induk (Backspace)
+Cari berdasarkan nama
+Urutan — volume berikutnya setelah selesai juga mengikuti urutan ini
+Tampilan
+Tampilan sampul
+Tampilan daftar
+Pengaturan
+Hapus semua riwayat dan posisi baca
+Hapus komik ini dari riwayat dan lupakan posisi bacanya
+Pustaka (Esc)
+Tampilan halaman
+Satu halaman (1)
+Dua halaman (2)
+Arah baca
+Kanan ke kiri — manga (R)
+Kiri ke kanan — barat (R)
+Paskan
+Paskan ke layar (W)
+Paskan ke lebar — gulir ke atas dan bawah (W)
+Paskan ke tinggi — halaman memenuhi tinggi layar. Jika meluap ke samping, gunakan Shift+roda atau bilah gulir di bawah (W)
+Layar penuh (F · F11 · klik ganda)
+Volume sebelumnya
+Volume berikutnya
+Halaman yang sudah dimuat
+Nama (A→Z · 1→9)
+Nama (terbalik)
+Tanggal diubah (terbaru dulu)
+Tanggal diubah (terlama dulu)
+Ukuran (terbesar dulu)
+Ukuran (terkecil dulu)
+Buka file
+Pembaca Komik
+Terakhir dibaca
+Hapus semua
+Lokasi
+Pilih folder…
+Dari awal
+Tampilkan di folder
+Hapus riwayat baca
+Seret file komik (ZIP · CBZ · RAR · CBR · 7Z · PDF) atau gambar ke jendela untuk langsung membukanya. Gambar akan membuka seluruh foldernya sebagai satu volume.
+Satu
+Dua
+← Manga
+Barat →
+Layar
+Lebar
+Tinggi
+Membalik halaman
+Balik halaman dengan klik
+Klik sisi kiri atau kanan layar untuk halaman sebelumnya atau berikutnya, dan klik kanan untuk halaman sebelumnya. Jika nonaktif, klik tidak melakukan apa-apa.
+Balik arah roda
+Gulir ke bawah ke halaman sebelumnya, ke atas ke halaman berikutnya. Gulir di mode ‘Lebar’ juga terbalik.
+Pembaruan
+Pembaruan otomatis
+Jika aktif, versi baru diperiksa dan langsung dipasang saat program dibuka, dan selama berjalan diperiksa berkala lalu diberitahukan. Jika nonaktif, hanya diperiksa saat Anda mengklik ‘Periksa pembaruan’ di kiri bawah pustaka, dan hanya dipasang saat Anda mengklik ‘Perbarui’.
+Tutup
+Lepaskan di sini untuk membuka
+Desktop
+Dokumen
+Unduhan
+Gambar
+File ini tidak berisi gambar
+Bukan file PDF

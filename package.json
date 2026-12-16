@@ -11,7 +11,8 @@
     "vendor": "node scripts/copy-vendor.js",
     "start": "npm run vendor && electron .",
     "test": "node test/run-tests.js",
-    "dist": "npm run vendor && electron-builder --win --publish never"
+    "dist": "npm run vendor && electron-builder --win --publish never",
+    "locales": "node scripts/build-locales.js"
   },
   "dependencies": {
     "7zip-bin": "^5.2.0",
@@ -79,7 +80,23 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "artifactName": "DuetComicReader-Setup-${version}.exe",
-      "shortcutName": "Duet 만화 리더"
+      "shortcutName": "Duet 만화 리더",
+      "installerLanguages": [
+        "en_US",
+        "ko_KR",
+        "ja_JP",
+        "zh_CN",
+        "zh_TW",
+        "de_DE",
+        "fr_FR",
+        "es_ES",
+        "pt_BR",
+        "ru_RU",
+        "vi_VN",
+        "id_ID"
+      ],
+      "multiLanguageInstaller": true,
+      "displayLanguageSelector": true
     },
     "portable": {
       "artifactName": "DuetComicReader-Portable-${version}.exe"

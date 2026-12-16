@@ -1,0 +1,139 @@
+Update available
+Version v{v} is out and is being installed now. The program will restart when the download finishes.
+Download complete. Restarting to update in {n} seconds.
+A new update is out
+Version v{v} has been downloaded. Please update. If you don't now, it will be installed when you close the program.
+Version v{v} is out. For the portable edition, download the new file from the download page and replace it.
+Downloading… {p}%
+Update now
+Restart now
+Later
+Open download page
+{n} p.
+Can't open the folder:
+This PC
+No matching names.
+There are no comic files in this folder.
+You can also drag comic files or folders onto the window.
+Pick a comic
+to see its first page here
+Read
+Open folder
+Drive
+Folder
+Folder with {n} images
+View as comic
+Loading…
+Continue (from p. {n})
+Loading first page…
+This file has no images
+Read up to p. {n}
+Can't open file:
+Comics & images
+All files
+Nothing yet
+{a} / {n} p.
+Remove from history
+File not found:
+Continuing from p. {n} (Home: back to start)
+Can't open:
+Removed ‘{name}’ from history.
+Cleared all {n} items from history.
+Undo
+Couldn't read p. {n}
+There is no previous file
+This is the first page.
+Previous: {name}
+Open previous
+Library
+Turn back once more to open the previous volume
+This is the last page.
+Next: {name}
+Open next
+Turn once more to open the next volume
+This is the last volume in this folder.
+Right → left (manga)
+Left → right (western)
+All pages cached
+Cached {a}/{n}
+Duet Comic Reader
+Check for updates
+Current version {v}
+Checking…
+You're up to date
+Not checked in development mode
+Check again
+Couldn't check — please check your internet connection
+Downloading v{v}…
+Update (v{v})
+Click to restart and install now. Or it will be installed when you close the program.
+Get v{v}
+For the portable edition, download the new file from the download page.
+Click to download, restart and install.
+Couldn't install the update. Please restart the program.
+Language
+Auto-update is on. New versions are checked at startup and while running.
+Auto-update is off. Updates are checked only when you click ‘Check for updates’.
+Parent folder (Backspace)
+Search by name
+Sort — the next volume after you finish also follows this order
+View
+Cover view
+List view
+Settings
+Clear all history and reading positions
+Remove this comic from history and forget its reading position
+Library (Esc)
+Page layout
+One page (1)
+Two pages (2)
+Reading direction
+Right to left — manga (R)
+Left to right — western (R)
+Fit
+Fit to screen (W)
+Fit to width — scroll up and down (W)
+Fit to height — page fills the screen height. If it overflows sideways, use Shift+wheel or the scrollbar below (W)
+Full screen (F · F11 · double-click)
+Previous volume
+Next volume
+Pages read ahead
+Name (A→Z · 1→9)
+Name (reverse)
+Date modified (newest first)
+Date modified (oldest first)
+Size (largest first)
+Size (smallest first)
+Open file
+Comic Reader
+Recently read
+Clear all
+Places
+Choose folder…
+From the start
+Show in folder
+Clear reading history
+Drag a comic file (ZIP · CBZ · RAR · CBR · 7Z · PDF) or an image onto the window to open it. An image opens its whole folder as one volume.
+Single
+Double
+← Manga
+Western →
+Fit screen
+Fit width
+Fit height
+Page turning
+Turn pages by clicking
+Click the left or right side of the screen for the previous or next page, and right-click for the previous page. When off, clicking does nothing.
+Reverse wheel direction
+Scrolling down goes to the previous page and up to the next. Scrolling in ‘Fit width’ is reversed too.
+Updates
+Auto-update
+When on, new versions are checked and installed at startup, and checked periodically while running. When off, updates are checked only when you click ‘Check for updates’ at the bottom left of the library, and installed only when you click ‘Update’.
+Close
+Drop here to open
+Desktop
+Documents
+Downloads
+Pictures
+This file has no images
+Not a PDF

@@ -270,14 +270,24 @@ ipcMain.handle('store-set', (_e, key, value) => { store.data[key] = value; store
 
 // ---- 창·대화 상자 ----
 ipcMain.handle('pending-open', () => { const p = pendingOpen; pendingOpen = null; return p; });
-ipcMain.handle('choose-file', async () => {
-  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: '만화·그림 (ZIP·CBZ·RAR·CBR·7Z·PDF·JPG·PNG·WEBP…)', extensions: ['zip', 'cbz', 'rar', 'cbr', '7z', 'cb7', 'tar', 'cbt', 'pdf', 'jpg', 'jpeg', 'jfif', 'png', 'gif', 'webp', 'avif', 'bmp'] }, { name: '모든 파일', extensions: ['*'] }] });
+ipcMain.handle('choose-file', async (_e, L = {}) => {
+  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: L.comics || '만화·그림 (ZIP·CBZ·RAR·CBR·7Z·PDF·JPG·PNG·WEBP…)', extensions: ['zip', 'cbz', 'rar', 'cbr', '7z', 'cb7', 'tar', 'cbt', 'pdf', 'jpg', 'jpeg', 'jfif', 'png', 'gif', 'webp', 'avif', 'bmp'] }, { name: L.all || '모든 파일', extensions: ['*'] }] });
   return r.canceled ? null : r.filePaths[0];
 });
 ipcMain.handle('choose-folder', async () => {
   const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] });
   return r.canceled ? null : r.filePaths[0];
 });
+// 설치할 때 고른 언어 (설치 프로그램이 HKCU\Software\DuetComicReader 에 Windows 언어 번호로 남긴다)
+const LCID = { 1042: 'ko', 1033: 'en', 1041: 'ja', 2052: 'zh-CN', 1028: 'zh-TW', 1031: 'de', 1036: 'fr', 3082: 'es', 1034: 'es', 1046: 'pt', 2070: 'pt', 1049: 'ru', 1066: 'vi', 1057: 'id' };
+ipcMain.handle('install-lang', () => new Promise(res => {
+  if (process.platform !== 'win32' || process.env.PORTABLE_EXECUTABLE_FILE) return res(null);
+  require('child_process').execFile('reg', ['query', 'HKCU\\Software\\DuetComicReader', '/v', 'InstallerLanguage'], { windowsHide: true, timeout: 3000 }, (err, out) => {
+    const m = !err && /InstallerLanguage\s+REG_\w+\s+(\w+)/.exec(out || '');
+    res(m ? LCID[parseInt(m[1], /^0x/i.test(m[1]) ? 16 : 10)] || null : null);
+  });
+}));
+ipcMain.handle('reload', () => win.webContents.reload());   // 언어를 바꿀 때 (화면 쪽 이동은 will-navigate 에서 막혀 있다)
 ipcMain.handle('fullscreen', (_e, on) => { if (on == null) on = !win.isFullScreen(); win.setFullScreen(!!on); return on; });
 ipcMain.handle('show-in-folder', (_e, p) => shell.showItemInFolder(p));
 

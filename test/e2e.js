@@ -7,7 +7,7 @@ const FX = process.env.FX;
 const OUT = path.join(__dirname, 'out');
 (async () => {
   const userData = fs.mkdtempSync(path.join(require('os').tmpdir(), 'cr-ud-'));
-  fs.writeFileSync(path.join(userData, 'reader.json'), JSON.stringify({ lastDir: FX }));
+  fs.writeFileSync(path.join(userData, 'reader.json'), JSON.stringify({ lastDir: FX, prefs: { lang: 'ko' } }));
   const app = await _electron.launch({
     executablePath: require('electron'),
     args: [path.join(__dirname, '..'), '--no-sandbox', '--user-data-dir=' + userData],

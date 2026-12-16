@@ -1,0 +1,139 @@
+Actualización disponible
+Ha salido la versión v{v} y se está instalando. El programa se reiniciará al terminar la descarga.
+Descarga completa. Reiniciando para actualizar en {n} segundos.
+Hay una nueva actualización
+Se ha descargado la versión v{v}. Actualiza, por favor. Si no lo haces ahora, se instalará al cerrar el programa.
+Ha salido la versión v{v}. Para la versión portátil, descarga el nuevo archivo en la página de descargas y reemplázalo.
+Descargando… {p} %
+Actualizar ahora
+Reiniciar ahora
+Más tarde
+Abrir página de descargas
+pág. {n}
+No se puede abrir la carpeta:
+Este equipo
+No hay nombres que coincidan.
+No hay archivos de cómic en esta carpeta.
+También puedes arrastrar archivos o carpetas de cómic a la ventana.
+Elige un cómic
+para ver aquí su primera página
+Leer
+Abrir carpeta
+Unidad
+Carpeta
+Carpeta con {n} imágenes
+Ver como cómic
+Cargando…
+Continuar (desde la pág. {n})
+Cargando la primera página…
+Este archivo no tiene imágenes
+Leído hasta la pág. {n}
+No se puede abrir el archivo:
+Cómics e imágenes
+Todos los archivos
+Nada todavía
+{a} / {n} págs.
+Quitar del historial
+Archivo no encontrado:
+Continuando desde la pág. {n} (Inicio: volver al principio)
+No se puede abrir:
+Se quitó «{name}» del historial.
+Se borraron los {n} elementos del historial.
+Deshacer
+No se pudo leer la pág. {n}
+No hay archivo anterior
+Esta es la primera página.
+Anterior: {name}
+Abrir anterior
+Biblioteca
+Retrocede una vez más para abrir el tomo anterior
+Esta es la última página.
+Siguiente: {name}
+Abrir siguiente
+Avanza una vez más para abrir el siguiente tomo
+Este es el último tomo de esta carpeta.
+Derecha → izquierda (manga)
+Izquierda → derecha (occidental)
+Todas las páginas en caché
+En caché {a}/{n}
+Duet Lector de Cómics
+Buscar actualizaciones
+Versión actual {v}
+Comprobando…
+Tienes la última versión
+No se comprueba en modo de desarrollo
+Comprobar de nuevo
+No se pudo comprobar — revisa tu conexión a Internet
+Descargando v{v}…
+Actualizar (v{v})
+Haz clic para reiniciar e instalar ahora. Si no, se instalará al cerrar.
+Obtener v{v}
+Para la versión portátil, descarga el nuevo archivo en la página de descargas.
+Haz clic para descargar, reiniciar e instalar.
+No se pudo instalar la actualización. Reinicia el programa.
+Idioma
+Actualizaciones automáticas activadas. Se buscan nuevas versiones al iniciar y mientras se usa.
+Actualizaciones automáticas desactivadas. Solo se busca al pulsar «Buscar actualizaciones».
+Carpeta superior (Retroceso)
+Buscar por nombre
+Orden — el siguiente tomo al terminar también sigue este orden
+Vista
+Vista de portadas
+Vista de lista
+Ajustes
+Borrar todo el historial y las posiciones de lectura
+Quitar este cómic del historial y olvidar su posición de lectura
+Biblioteca (Esc)
+Páginas
+Una página (1)
+Dos páginas (2)
+Sentido de lectura
+De derecha a izquierda — manga (R)
+De izquierda a derecha — occidental (R)
+Ajuste
+Ajustar a la pantalla (W)
+Ajustar al ancho — desplazamiento vertical (W)
+Ajustar al alto — la página llena el alto de la pantalla. Si se desborda a los lados, usa Mayús+rueda o la barra de desplazamiento inferior (W)
+Pantalla completa (F · F11 · doble clic)
+Tomo anterior
+Tomo siguiente
+Páginas precargadas
+Nombre (A→Z · 1→9)
+Nombre (inverso)
+Fecha de modificación (más reciente primero)
+Fecha de modificación (más antigua primero)
+Tamaño (mayor primero)
+Tamaño (menor primero)
+Abrir archivo
+Lector de Cómics
+Leídos recientemente
+Borrar todo
+Lugares
+Elegir carpeta…
+Desde el principio
+Mostrar en la carpeta
+Borrar historial de lectura
+Arrastra un archivo de cómic (ZIP · CBZ · RAR · CBR · 7Z · PDF) o una imagen a la ventana para abrirlo. Una imagen abre toda su carpeta como un solo tomo.
+Una
+Dos
+← Manga
+Occidental →
+Pantalla
+Ancho
+Alto
+Pasar páginas
+Pasar páginas con clic
+Haz clic en el lado izquierdo o derecho de la pantalla para la página anterior o siguiente, y clic derecho para la anterior. Desactivado, hacer clic no hace nada.
+Invertir dirección de la rueda
+Rueda hacia abajo: página anterior; hacia arriba: siguiente. El desplazamiento en «Ancho» también se invierte.
+Actualizaciones
+Actualizaciones automáticas
+Activado: al iniciar se buscan nuevas versiones y se actualiza enseguida, y mientras se usa se comprueba periódicamente y se avisa. Desactivado: solo se busca al pulsar «Buscar actualizaciones» abajo a la izquierda de la biblioteca, y se instala solo al pulsar «Actualizar».
+Cerrar
+Suelta aquí para abrir
+Escritorio
+Documentos
+Descargas
+Imágenes
+Este archivo no tiene imágenes
+No es un PDF

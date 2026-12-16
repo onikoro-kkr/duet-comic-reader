@@ -1,0 +1,139 @@
+Atualização disponível
+A versão v{v} foi lançada e está sendo instalada agora. O programa será reiniciado quando o download terminar.
+Download concluído. Reiniciando para atualizar em {n} segundos.
+Saiu uma nova atualização
+A versão v{v} foi baixada. Atualize, por favor. Se não atualizar agora, ela será instalada quando você fechar o programa.
+A versão v{v} foi lançada. Na versão portátil, baixe o novo arquivo na página de downloads e substitua-o.
+Baixando… {p}%
+Atualizar agora
+Reiniciar agora
+Mais tarde
+Abrir página de downloads
+p. {n}
+Não foi possível abrir a pasta:
+Este computador
+Nenhum nome correspondente.
+Não há arquivos de quadrinhos nesta pasta.
+Você também pode arrastar arquivos ou pastas de quadrinhos para a janela.
+Escolha um quadrinho
+para ver a primeira página aqui
+Ler
+Abrir pasta
+Unidade
+Pasta
+Pasta com {n} imagens
+Ver como quadrinho
+Carregando…
+Continuar (da p. {n})
+Carregando a primeira página…
+Este arquivo não tem imagens
+Lido até a p. {n}
+Não foi possível abrir o arquivo:
+Quadrinhos e imagens
+Todos os arquivos
+Nada ainda
+{a} / {n} p.
+Remover do histórico
+Arquivo não encontrado:
+Continuando da p. {n} (Home: voltar ao início)
+Não foi possível abrir:
+‘{name}’ removido do histórico.
+Todos os {n} itens do histórico foram apagados.
+Desfazer
+Não foi possível ler a p. {n}
+Não há arquivo anterior
+Esta é a primeira página.
+Anterior: {name}
+Abrir anterior
+Biblioteca
+Volte mais uma vez para abrir o volume anterior
+Esta é a última página.
+Próximo: {name}
+Abrir próximo
+Avance mais uma vez para abrir o próximo volume
+Este é o último volume desta pasta.
+Direita → esquerda (mangá)
+Esquerda → direita (ocidental)
+Todas as páginas em cache
+Em cache {a}/{n}
+Duet Leitor de Quadrinhos
+Verificar atualizações
+Versão atual {v}
+Verificando…
+Você está na versão mais recente
+Não verifica no modo de desenvolvimento
+Verificar novamente
+Não foi possível verificar — confira sua conexão com a internet
+Baixando v{v}…
+Atualizar (v{v})
+Clique para reiniciar e instalar agora. Ou será instalada quando você fechar o programa.
+Obter v{v}
+Na versão portátil, baixe o novo arquivo na página de downloads.
+Clique para baixar, reiniciar e instalar.
+Não foi possível instalar a atualização. Reinicie o programa.
+Idioma
+Atualização automática ativada. Novas versões são verificadas ao iniciar e durante o uso.
+Atualização automática desativada. A verificação só ocorre ao clicar em ‘Verificar atualizações’.
+Pasta acima (Backspace)
+Buscar por nome
+Ordem — o próximo volume após terminar também segue esta ordem
+Visualização
+Ver capas
+Ver lista
+Configurações
+Apagar todo o histórico e as posições de leitura
+Remover este quadrinho do histórico e esquecer a posição de leitura
+Biblioteca (Esc)
+Páginas
+Uma página (1)
+Duas páginas (2)
+Sentido de leitura
+Da direita para a esquerda — mangá (R)
+Da esquerda para a direita — ocidental (R)
+Ajuste
+Ajustar à tela (W)
+Ajustar à largura — rolar para cima e para baixo (W)
+Ajustar à altura — a página preenche a altura da tela. Se transbordar para os lados, use Shift+roda ou a barra de rolagem abaixo (W)
+Tela cheia (F · F11 · clique duplo)
+Volume anterior
+Próximo volume
+Páginas pré-carregadas
+Nome (A→Z · 1→9)
+Nome (inverso)
+Data de modificação (mais recente primeiro)
+Data de modificação (mais antiga primeiro)
+Tamanho (maior primeiro)
+Tamanho (menor primeiro)
+Abrir arquivo
+Leitor de Quadrinhos
+Lidos recentemente
+Apagar tudo
+Locais
+Escolher pasta…
+Do início
+Mostrar na pasta
+Apagar histórico de leitura
+Arraste um arquivo de quadrinhos (ZIP · CBZ · RAR · CBR · 7Z · PDF) ou uma imagem para a janela para abrir. Uma imagem abre toda a pasta como um volume.
+Uma
+Duas
+← Mangá
+Ocidental →
+Tela
+Largura
+Altura
+Virar páginas
+Virar páginas com clique
+Clique no lado esquerdo ou direito da tela para a página anterior ou seguinte, e clique com o botão direito para a anterior. Desativado, clicar não faz nada.
+Inverter direção da roda
+Rolar para baixo vai para a página anterior e para cima para a seguinte. A rolagem em ‘Largura’ também é invertida.
+Atualizações
+Atualização automática
+Ativada: ao iniciar, novas versões são verificadas e instaladas na hora, e durante o uso a verificação é periódica com aviso. Desativada: só verifica ao clicar em ‘Verificar atualizações’ no canto inferior esquerdo da biblioteca, e só instala ao clicar em ‘Atualizar’.
+Fechar
+Solte aqui para abrir
+Área de trabalho
+Documentos
+Downloads
+Imagens
+Este arquivo não tem imagens
+Não é um PDF

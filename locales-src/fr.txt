@@ -1,0 +1,139 @@
+Mise à jour disponible
+La version v{v} est sortie et s’installe maintenant. Le programme redémarrera à la fin du téléchargement.
+Téléchargement terminé. Redémarrage pour la mise à jour dans {n} secondes.
+Une nouvelle mise à jour est sortie
+La version v{v} a été téléchargée. Veuillez mettre à jour. Sinon, elle sera installée à la fermeture du programme.
+La version v{v} est sortie. Pour la version portable, téléchargez le nouveau fichier sur la page de téléchargement et remplacez-le.
+Téléchargement… {p} %
+Mettre à jour
+Redémarrer
+Plus tard
+Ouvrir la page de téléchargement
+p. {n}
+Impossible d’ouvrir le dossier :
+Ce PC
+Aucun nom correspondant.
+Ce dossier ne contient aucun fichier de BD.
+Vous pouvez aussi glisser des fichiers ou dossiers de BD dans la fenêtre.
+Choisissez une BD
+pour voir sa première page ici
+Lire
+Ouvrir le dossier
+Lecteur
+Dossier
+Dossier de {n} images
+Voir comme une BD
+Chargement…
+Reprendre (à partir de la p. {n})
+Chargement de la première page…
+Ce fichier ne contient aucune image
+Lu jusqu’à la p. {n}
+Impossible d’ouvrir le fichier :
+BD et images
+Tous les fichiers
+Rien pour l’instant
+{a} / {n} p.
+Retirer de l’historique
+Fichier introuvable :
+Reprise à la p. {n} (Début : revenir au début)
+Impossible d’ouvrir :
+« {name} » retiré de l’historique.
+Les {n} éléments de l’historique ont été effacés.
+Annuler
+Impossible de lire la p. {n}
+Il n’y a pas de fichier précédent
+C’est la première page.
+Tome précédent : {name}
+Ouvrir le précédent
+Bibliothèque
+Reculez encore une fois pour ouvrir le tome précédent
+C’est la dernière page.
+Tome suivant : {name}
+Ouvrir le suivant
+Tournez encore une fois pour ouvrir le tome suivant
+C’est le dernier tome de ce dossier.
+Droite → gauche (manga)
+Gauche → droite (occidental)
+Toutes les pages en cache
+En cache {a}/{n}
+Duet Lecteur de BD
+Rechercher des mises à jour
+Version actuelle {v}
+Vérification…
+Vous êtes à jour
+Pas de vérification en mode développement
+Vérifier à nouveau
+Vérification impossible — vérifiez votre connexion Internet
+Téléchargement de la v{v}…
+Mettre à jour (v{v})
+Cliquez pour redémarrer et installer maintenant. Sinon, elle sera installée à la fermeture.
+Obtenir la v{v}
+Pour la version portable, téléchargez le nouveau fichier sur la page de téléchargement.
+Cliquez pour télécharger, redémarrer et installer.
+Impossible d’installer la mise à jour. Veuillez redémarrer le programme.
+Langue
+Mises à jour automatiques activées. Les nouvelles versions sont recherchées au démarrage et pendant l’utilisation.
+Mises à jour automatiques désactivées. La recherche n’a lieu que si vous cliquez sur « Rechercher des mises à jour ».
+Dossier parent (Retour arrière)
+Rechercher par nom
+Tri — le tome suivant après la lecture suit aussi cet ordre
+Affichage
+Vue couvertures
+Vue liste
+Paramètres
+Effacer tout l’historique et les positions de lecture
+Retirer cette BD de l’historique et oublier sa position de lecture
+Bibliothèque (Échap)
+Mise en page
+Une page (1)
+Deux pages (2)
+Sens de lecture
+De droite à gauche — manga (R)
+De gauche à droite — occidental (R)
+Ajustement
+Ajuster à l’écran (W)
+Ajuster à la largeur — défilement vertical (W)
+Ajuster à la hauteur — la page remplit la hauteur de l’écran. Si elle déborde sur les côtés, utilisez Maj+molette ou la barre de défilement en bas (W)
+Plein écran (F · F11 · double-clic)
+Tome précédent
+Tome suivant
+Pages préchargées
+Nom (A→Z · 1→9)
+Nom (inverse)
+Date de modification (récent d’abord)
+Date de modification (ancien d’abord)
+Taille (grand d’abord)
+Taille (petit d’abord)
+Ouvrir un fichier
+Lecteur de BD
+Lus récemment
+Tout effacer
+Emplacements
+Choisir un dossier…
+Depuis le début
+Afficher dans le dossier
+Effacer l’historique
+Glissez un fichier de BD (ZIP · CBZ · RAR · CBR · 7Z · PDF) ou une image dans la fenêtre pour l’ouvrir. Une image ouvre tout son dossier comme un seul tome.
+Simple
+Double
+← Manga
+Occidental →
+Écran
+Largeur
+Hauteur
+Pages
+Tourner les pages d’un clic
+Cliquez à gauche ou à droite de l’écran pour la page précédente ou suivante, clic droit pour la page précédente. Désactivé, un clic ne fait rien.
+Inverser le sens de la molette
+Molette vers le bas : page précédente, vers le haut : page suivante. Le défilement en « Largeur » est aussi inversé.
+Mises à jour
+Mises à jour automatiques
+Activé : les nouvelles versions sont recherchées et installées au démarrage, et vérifiées régulièrement pendant l’utilisation. Désactivé : la recherche n’a lieu que si vous cliquez sur « Rechercher des mises à jour » en bas à gauche de la bibliothèque, et l’installation seulement avec « Mettre à jour ».
+Fermer
+Déposez ici pour ouvrir
+Bureau
+Documents
+Téléchargements
+Images
+Ce fichier ne contient aucune image
+Ce n’est pas un PDF

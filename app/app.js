@@ -1,5 +1,6 @@
 // Duet Comic Reader — 화면
 import { openPdf, renderPage, closePdf } from './pdf.js';
+import { t, setLang, applyDom, guessLang, LANGS } from './i18n.js';
 
 const N = window.native;
 const $ = id => document.getElementById(id);
@@ -10,11 +11,33 @@ const dirName = p => { const i = Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/'
 const COMIC = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|pdf)$/i;
 const IMAGE = /\.(jpe?g|jfif|png|gif|webp|avif|bmp)$/i;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const errText = e => String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 
 let store = await N.storeGet();
 const landscape = innerWidth > innerHeight * 1.2;
 const prefs = Object.assign({ sort: 'name-asc', dir: 'rtl', mode: landscape ? 'double' : 'single', fit: 'fit', view: 'grid', coverAlone: true, clickTurn: true, wheelReverse: false }, store.prefs || {});
 const savePrefs = () => N.storeSet('prefs', prefs);
+
+// ---- 언어: 설정에서 고른 것 → (처음 켤 때) 설치할 때 고른 것 → 처음 켤 때 고르는 창 ----
+const freshInstall = !store.prefs;               // 이전 버전을 쓰던 사람은 한국어로 그대로
+if (!prefs.lang) {
+  if (!freshInstall) prefs.lang = 'ko';
+  else { const il = await N.installLang?.(); if (il) prefs.lang = il; }
+  if (prefs.lang) savePrefs();
+}
+setLang(prefs.lang || guessLang());
+applyDom(document);
+N.setUpdateLabels?.({
+  foundTitle: t('업데이트가 있습니다'),
+  startupBody: t('새 버전 v{v}이(가) 나와서 지금 업데이트합니다. 다 받으면 프로그램이 다시 켜집니다.'),
+  startupReady: t('다 받았습니다. {n}초 뒤 다시 시작해서 업데이트합니다.'),
+  periodicTitle: t('새 업데이트가 나왔습니다'),
+  periodicBody: t('새 버전 v{v}을(를) 받아 두었습니다. 업데이트하세요. 지금 하지 않으면 프로그램을 끌 때 설치됩니다.'),
+  portableBody: t('새 버전 v{v}이(가) 나왔습니다. 포터블판은 다운로드 페이지에서 새 파일을 받아 바꿔 주세요.'),
+  downloading: t('받는 중… {p}%'),
+  updateNow: t('지금 업데이트'), restartNow: t('지금 다시 시작'), later: t('나중에'), openPage: t('다운로드 페이지 열기'),
+});
+const pg = n => t('{n}쪽', { n });
 let recent = Array.isArray(store.recent) ? store.recent : [];
 const saveRecent = () => N.storeSet('recent', recent);
 
@@ -110,7 +133,7 @@ function loadItemThumb(el, it, pri){
   getThumb(it, pri).then(v => {
     const img = el.querySelector('img');
     if (v.url && img) { img.onload = () => img.classList.add('ok'); img.src = v.url; el.querySelector('.ico')?.remove(); }
-    if (v.pages) { const b = el.querySelector('.badge'); if (b) b.textContent = v.pages + '쪽'; }
+    if (v.pages) { const b = el.querySelector('.badge'); if (b) b.textContent = pg(v.pages); }
   }, () => {});
 }
 
@@ -119,7 +142,7 @@ function progressOf(path){ return recent.find(r => r.path === path); }
 async function navigate(dir, selectPath = null){
   let res;
   try { res = await N.listDir(dir); }
-  catch (e) { toast('폴더를 열 수 없습니다: ' + (e.message || e), true); return; }
+  catch (e) { toast(t('폴더를 열 수 없습니다:') + ' ' + t(errText(e)), true); return; }
   dropThumbJobs();
   lib.dir = res.dir; lib.items = res.items; lib.parent = res.parent;
   if (res.sep) lib.sep = res.sep;
@@ -134,10 +157,10 @@ function renderCrumbs(){
   el.innerHTML = '';
   const add = (label, path) => {
     if (el.childNodes.length) el.appendChild(Object.assign(document.createElement('i'), { textContent: '›' }));
-    const s = document.createElement('span'); s.textContent = label; s.title = path || '내 PC';
+    const s = document.createElement('span'); s.textContent = label; s.title = path || t('내 PC');
     s.onclick = () => navigate(path); el.appendChild(s);
   };
-  add(N.platform === 'win32' ? '내 PC' : '/', N.platform === 'win32' ? '' : '/');
+  add(N.platform === 'win32' ? t('내 PC') : '/', N.platform === 'win32' ? '' : '/');
   $('btnUp').disabled = !lib.dir;
   if (!lib.dir || lib.dir === '/') return;
   const parts = lib.dir.split(/[\\/]/).filter(Boolean);
@@ -172,7 +195,7 @@ function renderFiles(selectPath){
   filesEl.innerHTML = '';
   io.disconnect();
   if (!lib.shown.length) {
-    filesEl.innerHTML = `<div class="empty">${q ? '찾는 이름이 없습니다.' : '이 폴더에는 만화 파일이 없습니다.<br>만화 파일이나 폴더를 창에 끌어다 놓아도 됩니다.'}</div>`;
+    filesEl.innerHTML = `<div class="empty">${q ? esc(t('찾는 이름이 없습니다.')) : esc(t('이 폴더에는 만화 파일이 없습니다.')) + '<br>' + esc(t('만화 파일이나 폴더를 창에 끌어다 놓아도 됩니다.'))}</div>`;
     lib.sel = -1; showPreview(null);
     return;
   }
@@ -213,42 +236,42 @@ async function showPreview(it){
   img.classList.remove('ok'); img.removeAttribute('src');
   $('pvRestart').hidden = true; $('pvReveal').hidden = !it || !!it.drive;
   $('pvForget').hidden = !it || it.isDir || !progressOf(it.path);
-  if (!it) { ph.hidden = false; ph.innerHTML = '만화를 고르면<br>첫 페이지가 여기 보입니다'; $('pvName').textContent = ''; $('pvMeta').textContent = ''; $('pvRead').disabled = true; $('pvRead').textContent = '읽기'; return; }
+  if (!it) { ph.hidden = false; ph.innerHTML = esc(t('만화를 고르면')) + '<br>' + esc(t('첫 페이지가 여기 보입니다')); $('pvName').textContent = ''; $('pvMeta').textContent = ''; $('pvRead').disabled = true; $('pvRead').textContent = t('읽기'); return; }
   $('pvName').textContent = it.name;
   const meta = [];
   if (it.isDir) {
-    $('pvRead').textContent = '폴더 열기'; $('pvRead').disabled = false;
-    ph.hidden = false; ph.textContent = it.drive ? '드라이브' : '폴더';
+    $('pvRead').textContent = t('폴더 열기'); $('pvRead').disabled = false;
+    ph.hidden = false; ph.textContent = it.drive ? t('드라이브') : t('폴더');
     $('pvMeta').textContent = '';
     if (it.drive) return;
     const n = await N.folderImages(it.path);
     if (tk !== pvToken) return;
     if (n) {
-      $('pvMeta').innerHTML = `그림 ${n}장이 든 폴더 · <a href="#" id="pvAsBook">만화로 보기</a>`;
+      $('pvMeta').innerHTML = esc(t('그림 {n}장이 든 폴더', { n })) + ` · <a href="#" id="pvAsBook">${esc(t('만화로 보기'))}</a>`;
       $('pvAsBook').onclick = e => { e.preventDefault(); openReader(it.path); };
-      ph.textContent = '불러오는 중…';
+      ph.textContent = t('불러오는 중…');
       try { const v = await getThumb(it, 10); if (tk === pvToken && v.url) { img.onload = () => { if (tk === pvToken) { img.classList.add('ok'); ph.hidden = true; } }; img.src = v.url; } } catch {}
     }
     return;
   }
   const pr = progressOf(it.path);
   meta.push(fmtSize(it.size));
-  if (pr && pr.page > 0) { $('pvRead').textContent = `이어 읽기 (${pr.page + 1}쪽부터)`; $('pvRestart').hidden = false; }
-  else $('pvRead').textContent = '읽기';
+  if (pr && pr.page > 0) { $('pvRead').textContent = t('이어 읽기 ({n}쪽부터)', { n: pr.page + 1 }); $('pvRestart').hidden = false; }
+  else $('pvRead').textContent = t('읽기');
   $('pvRead').disabled = false;
   $('pvMeta').textContent = meta.join(' · ');
-  ph.hidden = false; ph.textContent = '첫 페이지 불러오는 중…';
+  ph.hidden = false; ph.textContent = t('첫 페이지 불러오는 중…');
   try {
     const v = await getThumb(it, 10);
     if (tk !== pvToken) return;
-    if (!v.url) { ph.textContent = '그림이 없는 파일입니다'; return; }
+    if (!v.url) { ph.textContent = t('그림이 없는 파일입니다'); return; }
     img.onload = () => { if (tk === pvToken) { img.classList.add('ok'); ph.hidden = true; } };
     img.src = v.url;
-    if (v.pages) meta.push(v.pages + '쪽');
-    if (pr && pr.pages) meta.push(`${Math.min(pr.page + 1, pr.pages)}쪽까지 읽음`);
+    if (v.pages) meta.push(pg(v.pages));
+    if (pr && pr.pages) meta.push(t('{n}쪽까지 읽음', { n: Math.min(pr.page + 1, pr.pages) }));
     $('pvMeta').textContent = meta.join(' · ');
   } catch (e) {
-    if (tk === pvToken && !/cancel/.test(e.message)) ph.textContent = '열 수 없는 파일: ' + (e.message || e);
+    if (tk === pvToken && !/cancel/.test(e.message)) ph.textContent = t('열 수 없는 파일:') + ' ' + t(errText(e));
   }
 }
 
@@ -306,7 +329,7 @@ function setView(v){
   const sel = lib.shown[lib.sel];
   renderFiles(sel && sel.path);
 }
-$('btnOpenFile').onclick = async () => { const p = await N.chooseFile(); if (p) openPath(p); };
+$('btnOpenFile').onclick = async () => { const p = await N.chooseFile({ comics: t('만화·그림') + ' (ZIP·CBZ·RAR·CBR·7Z·PDF·JPG·PNG·WEBP…)', all: t('모든 파일') }); if (p) openPath(p); };
 $('btnChooseFolder').onclick = async () => { const p = await N.chooseFolder(); if (p) navigate(p); };
 $('pvRead').onclick = () => { if (lib.sel >= 0) activate(lib.sel); };
 $('pvRestart').onclick = () => { if (lib.sel >= 0) activate(lib.sel, true); };
@@ -317,7 +340,7 @@ async function renderSidebar(){
   const mk = (list, el) => {
     el.innerHTML = '';
     for (const p of list) {
-      const d = document.createElement('div'); d.textContent = p.name; d.title = p.path;
+      const d = document.createElement('div'); d.textContent = t(p.name); d.title = p.path;
       d.onclick = () => navigate(p.path); el.appendChild(d);
     }
   };
@@ -329,10 +352,10 @@ function renderRecent(){
   const el = $('recent');
   el.innerHTML = '';
   $('recentClear').hidden = !recent.length;
-  if (!recent.length) { el.innerHTML = '<div class="empty">아직 없습니다</div>'; return; }
+  if (!recent.length) { el.innerHTML = `<div class="empty">${esc(t('아직 없습니다'))}</div>`; return; }
   for (const r of recent.slice(0, 8)) {
     const d = document.createElement('div'); d.className = 'r'; d.title = r.path;
-    d.innerHTML = `<img alt=""><div class="t"><div class="n">${esc(r.name)}</div><div class="p">${r.pages ? `${Math.min(r.page + 1, r.pages)} / ${r.pages}쪽` : ''}</div></div><button class="x" title="기록에서 지우기">✕</button>`;
+    d.innerHTML = `<img alt=""><div class="t"><div class="n">${esc(r.name)}</div><div class="p">${r.pages ? esc(t('{a} / {n}쪽', { a: Math.min(r.page + 1, r.pages), n: r.pages })) : ''}</div></div><button class="x" title="${esc(t('기록에서 지우기'))}">✕</button>`;
     d.onclick = () => openReader(r.path);
     d.querySelector('.x').onclick = e => { e.stopPropagation(); forgetRecent(r.path); };
     el.appendChild(d);
@@ -359,7 +382,7 @@ function applyReaderPrefs(){
 
 async function openPath(p){
   const st = await N.stat(p);
-  if (!st) { toast('파일을 찾을 수 없습니다: ' + p, true); return; }
+  if (!st) { toast(t('파일을 찾을 수 없습니다:') + ' ' + p, true); return; }
   // 그림 파일 하나 → 그 그림이 든 폴더 전체를 한 권으로, 그 그림 쪽부터 (첫 쪽이면 읽던 곳부터)
   if (!st.isDir && IMAGE.test(p)) return openReader(dirName(p), { atName: baseName(p) });
   if (st.isDir) {
@@ -400,10 +423,10 @@ async function openReader(path, { page, atName } = {}){
     const home = st && (st.isDir ? dirName(path) : st.dir);
     if (home && lib.dir !== home) navigate(home, path); else if (st) selectInLibrary(path);
     await goTo(start);
-    if (start > 0 && page == null) toast(`${start + 1}쪽부터 이어 봅니다 (Home: 처음으로)`);
+    if (start > 0 && page == null) toast(t('{n}쪽부터 이어 봅니다 (Home: 처음으로)', { n: start + 1 }));
     pokeUI();
   } catch (e) {
-    toast('열 수 없습니다: ' + (e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), true, 4000);
+    toast(t('열 수 없습니다:') + ' ' + t(errText(e)), true, 4000);
   } finally { opening = false; $('spinner').hidden = true; }
 }
 
@@ -438,8 +461,8 @@ function forgetRecent(path = null){
   recent = path ? recent.filter(r => r.path !== path) : [];
   if (recent.length === before.length) return;
   saveRecent(); refreshProgressUI();
-  const what = path ? `‘${baseName(path)}’ 기록을 지웠습니다.` : `최근 본 기록 ${before.length}개를 모두 지웠습니다.`;
-  toast(what, false, 6000, ['되돌리기', () => {
+  const what = path ? t('‘{name}’ 기록을 지웠습니다.', { name: baseName(path) }) : t('최근 본 기록 {n}개를 모두 지웠습니다.', { n: before.length });
+  toast(what, false, 6000, [t('되돌리기'), () => {
     const now = new Set(recent.map(r => r.path));
     recent = [...recent, ...before.filter(r => !now.has(r.path))].sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 200);
     saveRecent(); refreshProgressUI();
@@ -479,34 +502,41 @@ function loadImg(i){
     img.decoding = 'async'; img.draggable = false; img.alt = '';
     img.src = url;
     try { await img.decode(); }
-    catch { if (blobUrl) URL.revokeObjectURL(blobUrl); throw new Error((i + 1) + '쪽을 읽지 못했습니다'); }
-    if (tk !== R.token && blobUrl) { URL.revokeObjectURL(blobUrl); }
+    catch { if (blobUrl) URL.revokeObjectURL(blobUrl); throw new Error(t('{n}쪽을 읽지 못했습니다', { n: i + 1 })); }
     return { img, w: img.naturalWidth, h: img.naturalHeight, blobUrl, i };
   })();
   R.cache.set(i, p);
-  p.catch(() => { if (R.cache.get(i) === p) R.cache.delete(i); });
+  p.then(x => { p.val = x; }, () => { if (R.cache.get(i) === p) R.cache.delete(i); });
   return p;
 }
+// 이미 다 읽어 둔 쪽이면 바로 (기다리지 않음)
+const peek = i => R.cache.get(i)?.val;
+// 휠을 촤라락 굴려 넘김이 줄줄이 밀려 있으면, 가운데 쪽들은 기다리지 않고 건너뛴다(마지막 쪽에서만 기다려 그린다)
+const hurry = () => navPending > 1;
 const isWide = x => x && x.w > x.h * 1.05;
 const safe = p => p.catch(() => null);
 
 async function layoutAt(p){
   if (prefs.mode === 'single' || p >= R.n - 1) return [p];
   if (p === 0 && prefs.coverAlone) return [0];
-  const [a, b] = await Promise.all([safe(loadImg(p)), safe(loadImg(p + 1))]);
+  const [a, b] = hurry() ? [peek(p), peek(p + 1)] : await Promise.all([safe(loadImg(p)), safe(loadImg(p + 1))]);
   if (isWide(a) || isWide(b)) return [p];
   return [p, p + 1];
 }
 async function layoutEndingAt(q){
   if (prefs.mode === 'single' || q <= 0) return [Math.max(0, q)];
   if (q === 1 && prefs.coverAlone) return [1];
-  const [b, a] = await Promise.all([safe(loadImg(q)), safe(loadImg(q - 1))]);
+  const [b, a] = hurry() ? [peek(q), peek(q - 1)] : await Promise.all([safe(loadImg(q)), safe(loadImg(q - 1))]);
   if (isWide(a) || isWide(b)) return [q];
   return [q - 1, q];
 }
 
 async function show(indices, { scrollTo = 'top' } = {}){
   const tk = ++R.token;
+  if (hurry() && !indices.every(peek)) {       // 아직 안 읽은 쪽: 쪽 번호만 넘기고 읽기는 뒤에서 (그림은 멈춰 있지 않고 읽히는 대로)
+    R.shown = indices; indices.forEach(i => safe(loadImg(i)));
+    updatePageUI(); return;
+  }
   const spin = setTimeout(() => { if (tk === R.token) $('spinner').hidden = false; }, 120);
   let res;
   try { res = await Promise.all(indices.map(i => safe(loadImg(i)))); }
@@ -516,7 +546,7 @@ async function show(indices, { scrollTo = 'top' } = {}){
   spread.className = 'spread ' + (indices.length === 2 ? 'two' : 'one');
   spread.replaceChildren(...res.map((x, k) => {
     if (x) return x.img;
-    const d = document.createElement('div'); d.style.cssText = 'color:#888;padding:40px'; d.textContent = (indices[k] + 1) + '쪽을 읽지 못했습니다'; return d;
+    const d = document.createElement('div'); d.style.cssText = 'color:#888;padding:40px'; d.textContent = t('{n}쪽을 읽지 못했습니다', { n: indices[k] + 1 }); return d;
   }));
   stage.scrollTop = scrollTo === 'bottom' ? stage.scrollHeight : 0;
   stage.scrollLeft = prefs.dir === 'rtl' ? stage.scrollWidth : 0;   // 높이 맞춤으로 옆이 넘칠 때: 읽기 시작하는 쪽부터
@@ -570,7 +600,7 @@ function updatePageUI(){
 // 넘김 명령은 줄을 세워 차례로 처리 (키를 빠르게 연타해도 한 번도 빠지지 않게). 너무 밀리면 버린다
 let navChain = Promise.resolve(), navPending = 0;
 function nav(fn){
-  if (navPending > 12) return navChain;
+  if (navPending > 40) return navChain;
   navPending++;
   navChain = navChain.then(fn).catch(e => console.error(e)).finally(() => { navPending--; });
   return navChain;
@@ -600,10 +630,10 @@ async function _prev({ toBottom = false } = {}){
 // 첫 쪽에서 더 앞으로: 이전 권(서재의 정렬 순서)으로 넘어갈지 묻는다. 이전 권이 없으면 알리기만 한다
 function atStart(){
   const card = $('endCard'), pv = R.siblings.prev;
-  if (!pv) { card.hidden = true; toast('이전 파일이 없습니다'); return; }
+  if (!pv) { card.hidden = true; toast(t('이전 파일이 없습니다')); return; }
   if (!card.hidden && card.dataset.kind === 'start') { openReader(pv); return; }
   card.dataset.kind = 'start';
-  card.innerHTML = `<div>첫 쪽입니다.</div><div class="nm">이전 권: ${esc(baseName(pv))}</div><div class="row"><button class="primary" id="ecPrev">이전 권 열기</button><button id="ecLib">서재로</button></div><div style="font-size:12px;color:#888;margin-top:8px">한 번 더 앞으로 넘기면 이전 권이 열립니다</div>`;
+  card.innerHTML = `<div>${esc(t('첫 쪽입니다.'))}</div><div class="nm">${esc(t('이전 권: {name}', { name: baseName(pv) }))}</div><div class="row"><button class="primary" id="ecPrev">${esc(t('이전 권 열기'))}</button><button id="ecLib">${esc(t('서재로'))}</button></div><div style="font-size:12px;color:#888;margin-top:8px">${esc(t('한 번 더 앞으로 넘기면 이전 권이 열립니다'))}</div>`;
   card.hidden = false;
   $('ecPrev').onclick = () => openReader(pv);
   $('ecLib').onclick = backToLibrary;
@@ -613,9 +643,9 @@ function atEnd(){
   if (!card.hidden && card.dataset.kind === 'end') { if (R.siblings.next) openReader(R.siblings.next, { page: 0 }); return; }
   card.dataset.kind = 'end';
   const nx = R.siblings.next;
-  card.innerHTML = `<div>마지막 쪽입니다.</div>` + (nx
-    ? `<div class="nm">다음 권: ${esc(baseName(nx))}</div><div class="row"><button class="primary" id="ecNext">다음 권 열기</button><button id="ecLib">서재로</button></div><div style="font-size:12px;color:#888;margin-top:8px">한 번 더 넘기면 다음 권이 열립니다</div>`
-    : `<div class="nm" style="color:#999">이 폴더의 마지막 권입니다.</div><div class="row"><button id="ecLib" class="primary">서재로</button></div>`);
+  card.innerHTML = `<div>${esc(t('마지막 쪽입니다.'))}</div>` + (nx
+    ? `<div class="nm">${esc(t('다음 권: {name}', { name: baseName(nx) }))}</div><div class="row"><button class="primary" id="ecNext">${esc(t('다음 권 열기'))}</button><button id="ecLib">${esc(t('서재로'))}</button></div><div style="font-size:12px;color:#888;margin-top:8px">${esc(t('한 번 더 넘기면 다음 권이 열립니다'))}</div>`
+    : `<div class="nm" style="color:#999">${esc(t('이 폴더의 마지막 권입니다.'))}</div><div class="row"><button id="ecLib" class="primary">${esc(t('서재로'))}</button></div>`);
   card.hidden = false;
   if (nx) $('ecNext').onclick = () => openReader(nx, { page: 0 });
   $('ecLib').onclick = backToLibrary;
@@ -681,9 +711,15 @@ stage.addEventListener('wheel', e => {
     return;
   }
   e.preventDefault();
-  if (now < wheelLock) return;
+  // 마우스 휠 한 칸 = 한 쪽: 빨리 굴리면 굴린 만큼 바로바로 (예전처럼 잠깐 막지 않는다)
+  if (Math.abs(e.deltaY) >= 50) {
+    wheelAcc = 0;
+    if (now - wheelLock < 15) return;          // 한 칸이 이벤트 두 개로 오는 경우
+    wheelLock = now; e.deltaY > 0 ? next() : prev(); return;
+  }
+  // 터치패드처럼 조금씩 오는 것은 모아서
   wheelAcc += e.deltaY;
-  if (Math.abs(wheelAcc) >= 50) { const d = wheelAcc; wheelAcc = 0; wheelLock = now + 140; d > 0 ? next() : prev(); }
+  if (Math.abs(wheelAcc) >= 60 && now - wheelLock > 120) { const d = wheelAcc; wheelAcc = 0; wheelLock = now; d > 0 ? next() : prev(); }
 }, { passive: false });
 
 function readerKey(e){
@@ -709,7 +745,7 @@ function readerKey(e){
     case 'Backspace': backToLibrary(); break;
     case '1': setMode('single'); break;
     case '2': setMode('double'); break;
-    case 'r': case 'R': setDir(prefs.dir === 'rtl' ? 'ltr' : 'rtl'); toast(prefs.dir === 'rtl' ? '오른쪽 → 왼쪽 (일본식)' : '왼쪽 → 오른쪽 (한국식)'); break;
+    case 'r': case 'R': setDir(prefs.dir === 'rtl' ? 'ltr' : 'rtl'); toast(prefs.dir === 'rtl' ? t('오른쪽 → 왼쪽 (일본식)') : t('왼쪽 → 오른쪽 (한국식)')); break;
     case 'w': case 'W': setFit(prefs.fit === 'fit' ? 'width' : prefs.fit === 'width' ? 'height' : 'fit'); break;
     case 'm': case 'M': $('reader').classList.toggle('ui-hidden'); break;
     default: return;
@@ -751,7 +787,7 @@ N.onFullscreen(v => { isFull = v; const r = $('reader'); r.classList.toggle('ful
 // 미리 읽은 양 표시
 setInterval(async () => {
   if (!R.book || $('reader').classList.contains('ui-hidden')) return;
-  if (R.book.id) { const p = await N.bookProgress(R.book.id); if (p) $('rCache').textContent = p.cached >= p.total ? '전체 읽어 둠' : `미리 읽음 ${p.cached}/${p.total}`; }
+  if (R.book.id) { const p = await N.bookProgress(R.book.id); if (p) $('rCache').textContent = p.cached >= p.total ? t('전체 읽어 둠') : t('미리 읽음 {a}/{n}', { a: p.cached, n: p.total }); }
   else $('rCache').textContent = '';
 }, 700);
 
@@ -761,7 +797,7 @@ setInterval(async () => {
 function showView(v){
   $('library').classList.toggle('active', v === 'library');
   $('reader').classList.toggle('active', v === 'reader');
-  if (v === 'library') document.title = 'Duet 만화 리더';
+  if (v === 'library') document.title = t('Duet 만화 리더');
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'F11' || (e.key === 'Enter' && e.altKey)) { N.fullscreen(); e.preventDefault(); return; }
@@ -800,22 +836,22 @@ function renderUpdate(){
   const st = c && ['checking', 'latest', 'error', 'dev'].includes(c.state) ? c.state : u?.state;
   btn.disabled = st === 'checking' || st === 'downloading';
   btn.className = st === 'ready' || st === 'available' ? 'primary' : 'ghost';
-  let label = '↻ 업데이트 확인', sub = VER ? `지금 버전 ${VER}` : '';
-  if (st === 'checking') label = '확인 중…';
-  else if (st === 'latest') { label = '✓ 최신 버전입니다'; }
-  else if (st === 'dev') { label = '↻ 업데이트 확인'; sub = '개발 모드에서는 확인하지 않습니다'; }
-  else if (st === 'error') { label = '↻ 다시 확인'; sub = '확인하지 못했습니다 — 인터넷 연결을 확인하세요'; }
-  else if (st === 'downloading') { label = `새 버전 v${u.version || ''} 받는 중…`; sub = `${u.percent || 0}%`; }
-  else if (st === 'ready') { label = `⬆ 업데이트 (v${u.version})`; sub = '누르면 다시 시작해서 바로 설치합니다. 그냥 끄면 끌 때 설치됩니다.'; }
-  else if (st === 'available' && u.portable) { label = `⬆ 새 버전 v${u.version} 받기`; sub = '포터블판은 다운로드 페이지에서 새 파일을 받으세요.'; }
-  else if (st === 'available') { label = `⬆ 업데이트 (v${u.version})`; sub = '누르면 받아서 다시 시작해 설치합니다.'; }
+  let label = '↻ ' + t('업데이트 확인'), sub = VER ? t('지금 버전 {v}', { v: VER }) : '';
+  if (st === 'checking') label = t('확인 중…');
+  else if (st === 'latest') { label = '✓ ' + t('최신 버전입니다'); }
+  else if (st === 'dev') { sub = t('개발 모드에서는 확인하지 않습니다'); }
+  else if (st === 'error') { label = '↻ ' + t('다시 확인'); sub = t('확인하지 못했습니다 — 인터넷 연결을 확인하세요'); }
+  else if (st === 'downloading') { label = t('새 버전 v{v} 받는 중…', { v: u.version || '' }); sub = `${u.percent || 0}%`; }
+  else if (st === 'ready') { label = '⬆ ' + t('업데이트 (v{v})', { v: u.version }); sub = t('누르면 다시 시작해서 바로 설치합니다. 그냥 끄면 끌 때 설치됩니다.'); }
+  else if (st === 'available' && u.portable) { label = '⬆ ' + t('새 버전 v{v} 받기', { v: u.version }); sub = t('포터블판은 다운로드 페이지에서 새 파일을 받으세요.'); }
+  else if (st === 'available') { label = '⬆ ' + t('업데이트 (v{v})', { v: u.version }); sub = t('누르면 받아서 다시 시작해 설치합니다.'); }
   btn.textContent = label;
   btn.title = st === 'error' && c?.message ? c.message : label;
   note.innerHTML = esc(sub) + (st === 'downloading' ? `<div class="upd-bar"><b style="width:${u.percent || 0}%"></b></div>` : '');
 }
 async function installUpdate(){
   if (R.book) { saveProgress(true); await N.storeSet('recent', recent); }  // 읽던 위치를 먼저 남긴다
-  if (!(await N.installUpdate())) toast('업데이트를 설치하지 못했습니다. 프로그램을 껐다 켜 보세요.', true, 5000);
+  if (!(await N.installUpdate())) toast(t('업데이트를 설치하지 못했습니다. 프로그램을 껐다 켜 보세요.'), true, 5000);
 }
 $('updBtn').onclick = async () => {
   const st = UPD.s?.state;
@@ -851,6 +887,7 @@ const pending = await N.pendingOpen();
 const startDir = (store.lastDir != null && store.lastDir !== '' && (await N.stat(store.lastDir))?.isDir) ? store.lastDir : (await N.places()).home;
 await navigate(pending ? (IMAGE.test(pending) ? dirName(dirName(pending)) : dirName(pending)) : startDir, pending && IMAGE.test(pending) ? dirName(pending) : pending);
 if (pending) openPath(pending);
+else if (sessionStorage.getItem('reopen')) { const p = sessionStorage.getItem('reopen'); sessionStorage.removeItem('reopen'); openReader(p, { page: progressOf(p)?.page || 0 }); }
 filesEl.focus();
 // =====================================================================
 // 설정 창: 클릭으로 쪽 넘기기 · 휠 방향 · 자동 업데이트
@@ -870,9 +907,34 @@ $('settings').addEventListener('mousedown', e => { if (e.target.id === 'settings
 $('settings').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeSettings(); } });
 $('setClick').onchange = e => { prefs.clickTurn = e.target.checked; savePrefs(); };
 $('setWheel').onchange = e => { prefs.wheelReverse = e.target.checked; savePrefs(); };
+// 언어: 바꾸면 화면을 다시 그린다(보던 만화는 그 쪽 그대로 다시 연다)
+$('setLangH').textContent = t('언어') === 'Language' ? 'Language' : t('언어') + ' · Language';
+for (const [code, name] of LANGS) $('setLang').add(new Option(name, code));
+$('setLang').value = prefs.lang || guessLang();
+async function chooseLang(code){
+  const same = code === (prefs.lang || '') ;
+  prefs.lang = code; await savePrefs();
+  if (same) return;
+  if (R.book) { saveProgress(true); await N.storeSet('recent', recent); sessionStorage.setItem('reopen', R.path); }
+  N.reload();
+}
+$('setLang').onchange = e => chooseLang(e.target.value);
 $('setAuto').onchange = async e => {
   const on = await N.setAutoUpdate(e.target.checked);
-  toast(on ? '자동 업데이트를 켰습니다. 켤 때와 켜 둔 동안 새 버전을 확인합니다.' : '자동 업데이트를 껐습니다. ‘업데이트 확인’을 누를 때만 확인합니다.');
+  toast(on ? t('자동 업데이트를 켰습니다. 켤 때와 켜 둔 동안 새 버전을 확인합니다.') : t('자동 업데이트를 껐습니다. ‘업데이트 확인’을 누를 때만 확인합니다.'));
 };
+
+// 처음 켤 때(설치할 때 고르지 않았으면): 언어 고르기
+if (!prefs.lang) {
+  const cur = guessLang(), list = $('lpList');
+  for (const [code, name] of LANGS) {
+    const b = document.createElement('button'); b.textContent = name; b.dataset.lang = code;
+    if (code === cur) b.className = 'primary';
+    b.onclick = () => { $('langPick').hidden = true; if (code === cur) { prefs.lang = code; savePrefs(); } else chooseLang(code); };
+    list.appendChild(b);
+  }
+  $('langPick').hidden = false;
+  list.querySelector('.primary')?.focus();
+}
 
 window.__reader = { forgetRecent, getRecent: () => recent, UPD, renderUpdate, R, lib, prefs, openReader, openPath, goTo, next, prev, backToLibrary, navigate }; // 시험용

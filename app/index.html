@@ -107,7 +107,16 @@
     <label class="opt"><input type="checkbox" id="setWheel"><span>휠 방향 반대로<small>휠을 내리면 이전 쪽, 올리면 다음 쪽으로 넘깁니다. ‘너비 맞춤’의 스크롤도 반대로 움직입니다.</small></span></label>
     <h4>업데이트</h4>
     <label class="opt"><input type="checkbox" id="setAuto"><span>자동 업데이트<small>켜 두면 켤 때 새 버전을 확인해 바로 업데이트하고, 켜 둔 동안에도 주기적으로 확인해 알려 줍니다. 끄면 서재 왼쪽 아래 ‘업데이트 확인’을 누를 때만 확인하고, ‘업데이트’를 눌러야 설치합니다.</small></span></label>
+    <h4 id="setLangH">언어</h4>
+    <div class="opt"><select id="setLang" class="sort"></select></div>
     <div class="dlg-foot"><button id="setClose" class="primary">닫기</button></div>
+  </div>
+</div>
+
+<div id="langPick" class="dlg-wrap" hidden>
+  <div class="dlg lp" role="dialog" aria-label="Language">
+    <h2>Language · 언어</h2>
+    <div id="lpList" class="lp-list"></div>
   </div>
 </div>
 

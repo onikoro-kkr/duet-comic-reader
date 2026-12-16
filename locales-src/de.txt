@@ -1,0 +1,139 @@
+Update verfügbar
+Version v{v} ist erschienen und wird jetzt installiert. Nach dem Download startet das Programm neu.
+Download abgeschlossen. Neustart zum Aktualisieren in {n} Sekunden.
+Ein neues Update ist da
+Version v{v} wurde heruntergeladen. Bitte aktualisieren. Sonst wird es beim Schließen des Programms installiert.
+Version v{v} ist erschienen. Für die portable Version lade die neue Datei von der Download-Seite und ersetze sie.
+Wird heruntergeladen… {p}%
+Jetzt aktualisieren
+Jetzt neu starten
+Später
+Download-Seite öffnen
+S. {n}
+Ordner kann nicht geöffnet werden:
+Dieser PC
+Keine passenden Namen.
+In diesem Ordner gibt es keine Comic-Dateien.
+Du kannst Comic-Dateien oder Ordner auch ins Fenster ziehen.
+Wähle einen Comic,
+um hier die erste Seite zu sehen
+Lesen
+Ordner öffnen
+Laufwerk
+Ordner
+Ordner mit {n} Bildern
+Als Comic ansehen
+Wird geladen…
+Weiterlesen (ab S. {n})
+Erste Seite wird geladen…
+Diese Datei enthält keine Bilder
+Bis S. {n} gelesen
+Datei kann nicht geöffnet werden:
+Comics & Bilder
+Alle Dateien
+Noch nichts
+{a} / {n} S.
+Aus dem Verlauf entfernen
+Datei nicht gefunden:
+Weiter ab S. {n} (Pos1: zum Anfang)
+Kann nicht geöffnet werden:
+‘{name}’ aus dem Verlauf entfernt.
+Alle {n} Einträge des Verlaufs gelöscht.
+Rückgängig
+S. {n} konnte nicht gelesen werden
+Es gibt keine vorherige Datei
+Das ist die erste Seite.
+Vorheriger Band: {name}
+Vorherigen Band öffnen
+Bibliothek
+Noch einmal zurückblättern öffnet den vorherigen Band
+Das ist die letzte Seite.
+Nächster Band: {name}
+Nächsten Band öffnen
+Noch einmal blättern öffnet den nächsten Band
+Das ist der letzte Band in diesem Ordner.
+Rechts → links (Manga)
+Links → rechts (westlich)
+Alle Seiten geladen
+Vorgeladen {a}/{n}
+Duet Comic-Reader
+Nach Updates suchen
+Aktuelle Version {v}
+Wird geprüft…
+Du hast die neueste Version
+Im Entwicklungsmodus wird nicht geprüft
+Erneut prüfen
+Prüfung fehlgeschlagen — bitte Internetverbindung prüfen
+v{v} wird heruntergeladen…
+Update (v{v})
+Klicken, um neu zu starten und sofort zu installieren. Sonst wird es beim Schließen installiert.
+v{v} holen
+Für die portable Version lade die neue Datei von der Download-Seite.
+Klicken, um herunterzuladen, neu zu starten und zu installieren.
+Update konnte nicht installiert werden. Bitte starte das Programm neu.
+Sprache
+Automatische Updates sind an. Beim Start und während der Nutzung wird nach neuen Versionen gesucht.
+Automatische Updates sind aus. Es wird nur gesucht, wenn du auf ‘Nach Updates suchen’ klickst.
+Übergeordneter Ordner (Rücktaste)
+Nach Namen suchen
+Sortierung — auch der nächste Band nach dem Lesen folgt dieser Reihenfolge
+Ansicht
+Cover-Ansicht
+Listenansicht
+Einstellungen
+Gesamten Verlauf und alle Lesepositionen löschen
+Diesen Comic aus dem Verlauf entfernen und die Leseposition löschen
+Bibliothek (Esc)
+Seitenansicht
+Eine Seite (1)
+Zwei Seiten (2)
+Leserichtung
+Von rechts nach links — Manga (R)
+Von links nach rechts — westlich (R)
+Anpassen
+An Bildschirm anpassen (W)
+An Breite anpassen — nach oben und unten scrollen (W)
+An Höhe anpassen — die Seite füllt die Bildschirmhöhe. Läuft sie seitlich über, Umschalt+Mausrad oder die Bildlaufleiste unten verwenden (W)
+Vollbild (F · F11 · Doppelklick)
+Vorheriger Band
+Nächster Band
+Vorgeladene Seiten
+Name (A→Z · 1→9)
+Name (umgekehrt)
+Änderungsdatum (neueste zuerst)
+Änderungsdatum (älteste zuerst)
+Größe (größte zuerst)
+Größe (kleinste zuerst)
+Datei öffnen
+Comic-Reader
+Zuletzt gelesen
+Alle löschen
+Orte
+Ordner wählen…
+Von vorn
+Im Ordner zeigen
+Leseverlauf löschen
+Ziehe eine Comic-Datei (ZIP · CBZ · RAR · CBR · 7Z · PDF) oder ein Bild ins Fenster, um sie sofort zu öffnen. Ein Bild öffnet seinen ganzen Ordner als einen Band.
+Einzeln
+Doppelt
+← Manga
+Westlich →
+Bildschirm
+Breite
+Höhe
+Blättern
+Per Klick blättern
+Klicke links oder rechts auf den Bildschirm für die vorherige oder nächste Seite, Rechtsklick für die vorherige Seite. Wenn aus, passiert beim Klicken nichts.
+Mausrad-Richtung umkehren
+Nach unten scrollen geht zur vorherigen Seite, nach oben zur nächsten. Auch das Scrollen in ‘Breite’ wird umgekehrt.
+Updates
+Automatische Updates
+Wenn an, wird beim Start nach neuen Versionen gesucht und sofort aktualisiert; während der Nutzung wird regelmäßig geprüft und Bescheid gegeben. Wenn aus, wird nur geprüft, wenn du unten links in der Bibliothek auf ‘Nach Updates suchen’ klickst, und erst mit ‘Update’ installiert.
+Schließen
+Zum Öffnen hier ablegen
+Desktop
+Dokumente
+Downloads
+Bilder
+Diese Datei enthält keine Bilder
+Keine PDF-Datei
