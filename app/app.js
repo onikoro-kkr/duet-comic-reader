@@ -8,6 +8,7 @@ const fmtSize = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >
 const baseName = p => p.split(/[\\/]/).filter(Boolean).pop() || p;
 const dirName = p => { const i = Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/')); return i > 0 ? p.slice(0, i) || '/' : p.slice(0, i + 1); };
 const COMIC = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|pdf)$/i;
+const IMAGE = /\.(jpe?g|jfif|png|gif|webp|avif|bmp)$/i;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let store = await N.storeGet();
@@ -341,6 +342,8 @@ function applyReaderPrefs(){
 async function openPath(p){
   const st = await N.stat(p);
   if (!st) { toast('파일을 찾을 수 없습니다: ' + p, true); return; }
+  // 그림 파일 하나 → 그 그림이 든 폴더 전체를 한 권으로, 그 그림 쪽부터 (첫 쪽이면 읽던 곳부터)
+  if (!st.isDir && IMAGE.test(p)) return openReader(dirName(p), { atName: baseName(p) });
   if (st.isDir) {
     // 만화 파일은 없고 그림만 든 폴더면 바로 만화로 연다
     const list = await N.listDir(p).catch(() => null);
@@ -351,7 +354,7 @@ async function openPath(p){
 }
 
 let opening = false;
-async function openReader(path, { page } = {}){
+async function openReader(path, { page, atName } = {}){
   if (opening) return;
   opening = true;
   $('spinner').hidden = false;
@@ -367,6 +370,7 @@ async function openReader(path, { page } = {}){
     }
     const pr = progressOf(path);
     if (pr && pr.dir) prefs.dir = pr.dir;
+    if (atName != null && info.pages) { const k = info.pages.indexOf(atName); if (k > 0) page = k; }
     const start = page != null ? page : pr && pr.page < R.n ? pr.page : 0;
     $('rTitle').textContent = info.name;
     $('rSlider').max = R.n; $('endCard').hidden = true;
@@ -375,7 +379,8 @@ async function openReader(path, { page } = {}){
     applyReaderPrefs();
     showView('reader');
     // 돌아왔을 때 서재가 이 파일이 있는 폴더를 보이도록
-    if (st && !st.isDir && lib.dir !== st.dir) navigate(st.dir, path); else if (st) selectInLibrary(path);
+    const home = st && (st.isDir ? dirName(path) : st.dir);
+    if (home && lib.dir !== home) navigate(home, path); else if (st) selectInLibrary(path);
     await goTo(start);
     if (start > 0 && page == null) toast(`${start + 1}쪽부터 이어 봅니다 (Home: 처음으로)`);
     pokeUI();
@@ -726,7 +731,7 @@ document.addEventListener('drop', e => {
   e.preventDefault(); dragDepth = 0; $('drop').hidden = true;
   const paths = [...e.dataTransfer.files].map(f => N.pathForFile(f)).filter(Boolean);
   if (!paths.length) return;
-  const comic = paths.find(p => COMIC.test(p));
+  const comic = paths.find(p => COMIC.test(p)) || paths.find(p => IMAGE.test(p));
   openPath(comic || paths[0]);
 });
 
@@ -795,7 +800,7 @@ setView(prefs.view);
 renderSidebar();
 const pending = await N.pendingOpen();
 const startDir = (store.lastDir != null && store.lastDir !== '' && (await N.stat(store.lastDir))?.isDir) ? store.lastDir : (await N.places()).home;
-await navigate(pending ? dirName(pending) : startDir, pending);
-if (pending) openReader(pending);
+await navigate(pending ? (IMAGE.test(pending) ? dirName(dirName(pending)) : dirName(pending)) : startDir, pending && IMAGE.test(pending) ? dirName(pending) : pending);
+if (pending) openPath(pending);
 filesEl.focus();
 window.__reader = { forgetRecent, getRecent: () => recent, UPD, renderUpdate, tellUpdate, R, lib, prefs, openReader, openPath, goTo, next, prev, backToLibrary, navigate }; // 시험용

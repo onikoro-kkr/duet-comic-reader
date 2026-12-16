@@ -113,6 +113,16 @@ const OUT = path.join(__dirname, 'out');
   if (!(await win.isHidden('#pvForget')) || (await win.evaluate(() => window.__reader.getRecent().some(r => r.path.endsWith('mixed.cbz'))))) throw new Error('preview forget');
   await win.screenshot({ path: path.join(OUT, '8-forget.png') });
   console.log('recent forget ok', JSON.stringify({ r0, r1, r3 }));
+  // 그림 파일 하나를 넣으면 → 그 폴더 전체를 한 권으로, 그 그림 쪽부터
+  const imgs = fs.readdirSync(path.join(FX, 'folder-book')).filter(n => /\.(png|jpe?g|webp)$/i.test(n)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  await win.evaluate(p => window.__reader.openPath(p), path.join(FX, 'folder-book', imgs[1]));
+  await win.waitForSelector('#reader.active #spread img', { timeout: 8000 });
+  await win.waitForTimeout(200);
+  const ib = await win.evaluate(() => ({ path: window.__reader.R.path, shown: window.__reader.R.shown, n: window.__reader.R.n }));
+  if (!ib.path.endsWith('folder-book') || ib.shown[0] !== 1 || ib.n !== imgs.length) throw new Error('image → folder book ' + JSON.stringify(ib));
+  await win.keyboard.press('Escape');
+  await win.waitForSelector('#library.active');
+  console.log('image file ok', JSON.stringify(ib));
   console.log(logs.join('\n'));
   await app.close();
 })().catch(e => { console.error(e); console.log(global.__logs && global.__logs.join('\n')); process.exit(1); });

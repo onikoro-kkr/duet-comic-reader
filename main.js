@@ -12,7 +12,8 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'book', privileges: { standard: 
 let win = null;
 let pendingOpen = null;
 const isComic = n => books.COMIC_EXT.test(n);
-const fileArg = argv => argv.slice(1).find(a => !a.startsWith('--') && a !== '.' && isComic(a) && fss.existsSync(a));
+// 만화 파일이나 그림 파일(→ 그 그림이 든 폴더를 한 권으로)
+const fileArg = argv => argv.slice(1).find(a => !a.startsWith('--') && a !== '.' && (isComic(a) || isImageName(path.basename(a))) && fss.existsSync(a));
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.on('second-instance', (_e, argv) => {
@@ -244,7 +245,7 @@ ipcMain.handle('store-set', (_e, key, value) => { store.data[key] = value; store
 // ---- 창·대화 상자 ----
 ipcMain.handle('pending-open', () => { const p = pendingOpen; pendingOpen = null; return p; });
 ipcMain.handle('choose-file', async () => {
-  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: '만화 (ZIP·CBZ·RAR·CBR·7Z·PDF)', extensions: ['zip', 'cbz', 'rar', 'cbr', '7z', 'cb7', 'tar', 'cbt', 'pdf'] }, { name: '모든 파일', extensions: ['*'] }] });
+  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: '만화·그림 (ZIP·CBZ·RAR·CBR·7Z·PDF·JPG·PNG·WEBP…)', extensions: ['zip', 'cbz', 'rar', 'cbr', '7z', 'cb7', 'tar', 'cbt', 'pdf', 'jpg', 'jpeg', 'jfif', 'png', 'gif', 'webp', 'avif', 'bmp'] }, { name: '모든 파일', extensions: ['*'] }] });
   return r.canceled ? null : r.filePaths[0];
 });
 ipcMain.handle('choose-folder', async () => {
