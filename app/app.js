@@ -673,7 +673,7 @@ setInterval(async () => {
 function showView(v){
   $('library').classList.toggle('active', v === 'library');
   $('reader').classList.toggle('active', v === 'reader');
-  if (v === 'library') document.title = 'Duet Comic Reader';
+  if (v === 'library') document.title = 'Duet 만화 리더';
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'F11' || (e.key === 'Enter' && e.altKey)) { N.fullscreen(); e.preventDefault(); return; }

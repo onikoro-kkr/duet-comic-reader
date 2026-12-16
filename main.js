@@ -27,7 +27,7 @@ function createWindow(){
   const st = store.data.window || {};
   win = new BrowserWindow({
     width: st.width || 1280, height: st.height || 860, x: st.x, y: st.y, minWidth: 720, minHeight: 480,
-    backgroundColor: '#16171b', title: 'Duet Comic Reader', show: false,
+    backgroundColor: '#16171b', title: 'Duet 만화 리더', show: false,
     icon: path.join(__dirname, 'build', 'icon.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false },
   });
