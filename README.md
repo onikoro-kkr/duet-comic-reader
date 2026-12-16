@@ -2,9 +2,12 @@
   <img src="build/icon.png" alt="" width="96">
 </p>
 
-# Duet Comic Reader — 압축 풀지 않고 바로 보는 만화 리더
+# Duet 만화 리더 (Duet Comic Reader)
 
-**Nyan☆Signal Studio**에서 만든 만화 리더입니다. 같은 저장소의 [Duet 소설 번역 작업실](../README.md)과는 **별개의 프로그램**으로, 따로 설치하고 따로 실행합니다.
+**Nyan☆Signal Studio**에서 만든 만화 리더입니다. 압축을 풀지 않고 바로 보는 만화 리더입니다. 스튜디오의 다른 프로그램 [Duet 소설 번역](https://github.com/onikoro-kkr/duet-translator), [Duet 만화 번역](https://github.com/onikoro-kkr/duet-comic-translator)과는 **별개의 프로그램**입니다.
+
+## 설치
+[Releases](../../releases)에서 `DuetComicReader-Setup-x.y.z.exe`(설치판) 또는 `DuetComicReader-Portable-x.y.z.exe`(포터블)를 받아 실행하세요. 서명되지 않은 앱이라 Windows 경고가 뜨면 **추가 정보 → 실행**을 누르면 됩니다.
 
 ZIP · CBZ · RAR · CBR · 7Z · CB7 · TAR · CBT · PDF, 그리고 그림만 든 폴더를 **압축을 풀지 않고 바로** 보는 Windows 만화 리더입니다.
 
@@ -45,7 +48,6 @@ ZIP · CBZ · RAR · CBR · 7Z · CB7 · TAR · CBT · PDF, 그리고 그림만 
 
 ## 개발
 ```bash
-cd comic-reader
 npm install
 npm start      # pdf.js 복사 후 실행
 npm test       # 압축 엔진 시험 (python3 + Pillow로 시험 파일을 만듦)
@@ -53,13 +55,13 @@ npm run dist   # Windows 설치판·포터블 exe (dist/)
 ```
 화면 시험: `xvfb-run node test/e2e.js` (FX=시험 파일 폴더, 결과 화면은 test/out/).
 
-빌드 배포: GitHub Actions → **Comic Reader** → Run workflow (아티팩트로 받기), 또는 `reader-v1.0.0` 태그 push (사전 공개 릴리스로 올림 — Duet 번역기 자동 업데이트와 섞이지 않음).
+배포: `package.json`의 `version`을 올리고 `v1.0.1` 같은 태그를 push하면 GitHub Actions가 시험 → 빌드 → Releases 공개까지 합니다. Actions 탭에서 **Release → Run workflow**로 실행하면 빌드만 하고 결과는 아티팩트로 받습니다.
 
 ---
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../branding/nyan-signal-studio-wide-white.svg">
-    <img src="../branding/nyan-signal-studio-wide.svg" alt="Nyan☆Signal Studio" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="branding/nyan-signal-studio-wide-white.svg">
+    <img src="branding/nyan-signal-studio-wide.svg" alt="Nyan☆Signal Studio" width="360">
   </picture>
 </p>
