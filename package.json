@@ -1,7 +1,7 @@
 {
   "name": "duet-comic-reader",
   "productName": "Duet Comic Reader",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "압축 풀지 않고 바로 보는 만화 리더 (ZIP·CBZ·RAR·CBR·7Z·PDF)",
   "main": "main.js",
   "author": "Nyan Signal Studio",
