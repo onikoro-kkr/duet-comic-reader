@@ -160,10 +160,11 @@ ipcMain.handle('list-dir', async (_e, dir) => {
     const p = path.join(dir, d.name);
     let isDir = d.isDirectory();
     if (d.isSymbolicLink()) { try { isDir = (await fs.stat(p)).isDirectory(); } catch { return; } }
-    if (!isDir && !isComic(d.name)) return;
+    const img = !isDir && isImageName(d.name);           // 그림 파일도 보인다 (누르면 그 폴더를 한 권으로, 그 그림부터)
+    if (!isDir && !img && !isComic(d.name)) return;
     try {
       const st = await fs.stat(p);
-      items.push({ name: d.name, path: p, isDir, size: st.size, mtime: st.mtimeMs });
+      items.push({ name: d.name, path: p, isDir, size: st.size, mtime: st.mtimeMs, ...(img ? { img: true } : {}) });
     } catch {}
   }));
   items.sort((a, b) => (b.isDir - a.isDir) || naturalCompare(a.name, b.name));
