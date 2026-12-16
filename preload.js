@@ -1,0 +1,30 @@
+// 렌더러에 노출하는 최소한의 기능
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const inv = (ch, ...a) => ipcRenderer.invoke(ch, ...a);
+contextBridge.exposeInMainWorld('native', {
+  platform: process.platform,
+  pathForFile: f => { try { return webUtils.getPathForFile(f) || null; } catch { return null; } },
+  places: () => inv('places'),
+  listDir: d => inv('list-dir', d),
+  folderImages: d => inv('folder-images', d),
+  stat: p => inv('stat', p),
+  siblings: p => inv('siblings', p),
+  bookOpen: p => inv('book-open', p),
+  bookPos: (id, i) => inv('book-pos', id, i),
+  bookProgress: id => inv('book-progress', id),
+  bookClose: id => inv('book-close', id),
+  pdfRead: (p, b, e) => inv('pdf-read', p, b, e),
+  thumbGet: (p, s, m) => inv('thumb-get', p, s, m),
+  thumbPut: (p, s, m, bytes, pages) => inv('thumb-put', p, s, m, bytes, pages),
+  thumbPages: (p, s, m) => inv('thumb-pages', p, s, m),
+  thumbClear: () => inv('thumb-clear'),
+  storeGet: () => inv('store-get'),
+  storeSet: (k, v) => inv('store-set', k, v),
+  pendingOpen: () => inv('pending-open'),
+  chooseFile: () => inv('choose-file'),
+  chooseFolder: () => inv('choose-folder'),
+  fullscreen: on => inv('fullscreen', on),
+  showInFolder: p => inv('show-in-folder', p),
+  onOpenPath: fn => ipcRenderer.on('open-path', (_e, p) => fn(p)),
+  onFullscreen: fn => ipcRenderer.on('fullscreen', (_e, v) => fn(v)),
+});

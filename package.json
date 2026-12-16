@@ -1,0 +1,84 @@
+{
+  "name": "duet-comic-reader",
+  "productName": "Duet Comic Reader",
+  "version": "1.0.0",
+  "description": "압축 풀지 않고 바로 보는 만화 리더 (ZIP·CBZ·RAR·CBR·7Z·PDF)",
+  "main": "main.js",
+  "author": "Duet",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "vendor": "node scripts/copy-vendor.js",
+    "start": "npm run vendor && electron .",
+    "test": "node test/run-tests.js",
+    "dist": "npm run vendor && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "7zip-bin": "^5.2.0",
+    "node-unrar-js": "^2.0.2"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "build": {
+    "appId": "app.duet.comicreader",
+    "productName": "Duet Comic Reader",
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "app/**/*",
+      "!node_modules/7zip-bin/{mac,linux}/**",
+      "!node_modules/node-unrar-js/{src,esm}/**"
+    ],
+    "asarUnpack": [
+      "lib/rar-worker.js",
+      "node_modules/node-unrar-js/**",
+      "node_modules/7zip-bin/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "fileAssociations": [
+      {
+        "ext": "cbz",
+        "name": "만화 (CBZ)",
+        "role": "Viewer"
+      },
+      {
+        "ext": "cbr",
+        "name": "만화 (CBR)",
+        "role": "Viewer"
+      },
+      {
+        "ext": "cb7",
+        "name": "만화 (CB7)",
+        "role": "Viewer"
+      },
+      {
+        "ext": "cbt",
+        "name": "만화 (CBT)",
+        "role": "Viewer"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "DuetComicReader-Setup-${version}.exe",
+      "shortcutName": "Duet 만화 리더"
+    },
+    "portable": {
+      "artifactName": "DuetComicReader-Portable-${version}.exe"
+    }
+  }
+}

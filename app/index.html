@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' book: blob: data:; connect-src 'self' book:; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; font-src 'self' data:">
+<title>Duet Comic Reader</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ 서재(파일 고르기) ============ -->
+<section id="library" class="view active">
+  <header class="topbar">
+    <button id="btnUp" class="icon" title="상위 폴더 (Backspace)">↑</button>
+    <div id="crumbs" class="crumbs"></div>
+    <input id="filter" type="search" placeholder="이름으로 찾기" spellcheck="false">
+    <div class="seg" role="group" aria-label="보기 방식">
+      <button id="viewGrid" class="on" title="표지로 보기">▦</button>
+      <button id="viewList" title="목록으로 보기">☰</button>
+    </div>
+    <button id="btnOpenFile" class="primary">파일 열기</button>
+  </header>
+
+  <div class="lib-body">
+    <aside class="sidebar">
+      <h3>최근 본 만화</h3>
+      <div id="recent" class="recent"></div>
+      <h3>장소</h3>
+      <div id="places" class="places"></div>
+      <h3>드라이브</h3>
+      <div id="drives" class="places"></div>
+      <button id="btnChooseFolder" class="ghost">폴더 고르기…</button>
+    </aside>
+
+    <main id="files" class="files grid" tabindex="0"></main>
+
+    <aside id="preview" class="preview">
+      <div class="pv-cover"><img id="pvImg" alt=""><div id="pvPh" class="ph">만화를 고르면<br>첫 페이지가 여기 보입니다</div></div>
+      <div id="pvName" class="pv-name"></div>
+      <div id="pvMeta" class="pv-meta"></div>
+      <div class="pv-actions">
+        <button id="pvRead" class="primary big" disabled>읽기</button>
+        <button id="pvRestart" class="ghost" hidden>처음부터</button>
+      </div>
+      <button id="pvReveal" class="link" hidden>폴더에서 보기</button>
+    </aside>
+  </div>
+
+  <div id="hint" class="hint">만화 파일(ZIP · CBZ · RAR · CBR · 7Z · PDF)을 창에 끌어다 놓으면 바로 열립니다.</div>
+</section>
+
+<!-- ============ 리더 ============ -->
+<section id="reader" class="view">
+  <div id="stage" class="stage fit"><div id="spread" class="spread"></div></div>
+  <div id="spinner" class="spinner" hidden></div>
+  <div id="endCard" class="end-card" hidden></div>
+
+  <header id="rTop" class="r-bar r-top">
+    <button id="rBack" class="icon" title="서재로 (Esc)">←</button>
+    <div id="rTitle" class="r-title"></div>
+    <div class="seg" role="group" aria-label="쪽 보기">
+      <button id="mSingle" title="한 쪽씩 (1)">한 쪽</button>
+      <button id="mDouble" title="두 쪽씩 (2)">두 쪽</button>
+    </div>
+    <div class="seg" role="group" aria-label="넘기는 방향">
+      <button id="dRtl" title="오른쪽에서 왼쪽으로 — 일본 만화 (R)">← 일본식</button>
+      <button id="dLtr" title="왼쪽에서 오른쪽으로 — 한국·서양 (R)">한국식 →</button>
+    </div>
+    <div class="seg" role="group" aria-label="맞춤">
+      <button id="fFit" title="화면에 맞춤 (W)">화면 맞춤</button>
+      <button id="fWidth" title="너비에 맞춤 — 위아래로 스크롤 (W)">너비 맞춤</button>
+    </div>
+    <button id="rFull" class="icon" title="전체 화면 (F · F11 · 더블클릭)">⛶</button>
+  </header>
+
+  <footer id="rBottom" class="r-bar r-bottom">
+    <button id="rPrevBook" class="ghost small" title="이전 권">⏮</button>
+    <span id="rPageL" class="r-page"></span>
+    <input id="rSlider" type="range" min="1" max="1" value="1">
+    <span id="rPageR" class="r-page"></span>
+    <button id="rNextBook" class="ghost small" title="다음 권">⏭</button>
+    <span id="rCache" class="r-cache" title="미리 읽어 둔 쪽"></span>
+  </footer>
+</section>
+
+<div id="drop" class="drop" hidden><div>여기에 놓으면 바로 열립니다</div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>
