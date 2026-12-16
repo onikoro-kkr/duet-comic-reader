@@ -125,14 +125,14 @@ const io = new IntersectionObserver(entries => {
     if (!e.isIntersecting) continue;
     io.unobserve(e.target);
     const it = lib.shown[Number(e.target.dataset.i)];
-    if (it && !it.drive) loadItemThumb(e.target, it, it.isDir ? 0 : 1);    // 그림이 든 폴더는 첫 그림을 표지로
+    if (it && !it.isDir) loadItemThumb(e.target, it, 1);                    // 폴더는 폴더 그림 그대로
   }
 }, { root: filesEl, rootMargin: '400px' });
 
 function loadItemThumb(el, it, pri){
   getThumb(it, pri).then(v => {
     const img = el.querySelector('img');
-    if (v.url && img) { img.onload = () => img.classList.add('ok'); img.src = v.url; el.querySelector('.ico')?.remove(); if (it.isDir) el.querySelector('.th').insertAdjacentHTML('beforeend', '<span class="dirmark">📁</span>'); }
+    if (v.url && img) { img.onload = () => img.classList.add('ok'); img.src = v.url; el.querySelector('.ico')?.remove(); }
     if (v.pages) { const b = el.querySelector('.badge'); if (b) b.textContent = pg(v.pages); }
   }, () => {});
 }
@@ -206,12 +206,12 @@ function renderFiles(selectPath){
     const pr = !it.isDir && !it.img && progressOf(it.path);
     const pct = pr && pr.pages ? Math.min(100, Math.round((pr.page + 1) / pr.pages * 100)) : 0;
     const icon = it.isDir ? (it.drive ? '🖴' : '📁') : it.img ? '🖼' : (/\.pdf$/i.test(it.name) ? '📄' : '📚');
-    el.innerHTML = `<div class="th"><span class="ico">${icon}</span>${it.drive ? '' : '<img alt="" decoding="async">'}${it.isDir || it.img || prefs.view === 'list' ? '' : '<span class="badge"></span>'}${pct ? `<span class="bar"><b style="width:${pct}%"></b></span>` : ''}</div>`
+    el.innerHTML = `<div class="th"><span class="ico">${icon}</span>${it.isDir ? '' : '<img alt="" decoding="async">'}${it.isDir || it.img || prefs.view === 'list' ? '' : '<span class="badge"></span>'}${pct ? `<span class="bar"><b style="width:${pct}%"></b></span>` : ''}</div>`
       + `<div class="nm">${esc(it.name)}</div>` + (prefs.view === 'list' ? `<div class="sz">${it.isDir ? '' : fmtSize(it.size)}</div>` : '');
     frag.appendChild(el);
   });
   filesEl.appendChild(frag);
-  [...filesEl.children].forEach(el => { if (!lib.shown[el.dataset.i].drive) io.observe(el); });
+  [...filesEl.children].forEach(el => { if (!lib.shown[el.dataset.i].isDir) io.observe(el); });
   let si = selectPath ? lib.shown.findIndex(it => it.path === selectPath) : -1;
   select(si >= 0 ? si : -1, si >= 0);
   if (si < 0) showPreview(null);
