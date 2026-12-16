@@ -1,7 +1,7 @@
 {
   "name": "duet-comic-reader",
   "productName": "Duet Comic Reader",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "압축 풀지 않고 바로 보는 만화 리더 (ZIP·CBZ·RAR·CBR·7Z·PDF)",
   "main": "main.js",
   "author": "Nyan Signal Studio",
@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "7zip-bin": "^5.2.0",
+    "electron-updater": "^6.8.11",
     "node-unrar-js": "^2.0.2"
   },
   "devDependencies": {
@@ -80,6 +81,13 @@
     "portable": {
       "artifactName": "DuetComicReader-Portable-${version}.exe"
     },
-    "copyright": "Copyright © 2026 Nyan Signal Studio"
+    "copyright": "Copyright © 2026 Nyan Signal Studio",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "onikoro-kkr",
+        "repo": "duet-comic-reader"
+      }
+    ]
   }
 }

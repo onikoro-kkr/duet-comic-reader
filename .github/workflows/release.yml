@@ -1,4 +1,5 @@
 # v1.0.0 같은 태그를 올리거나(또는 Actions 탭에서 직접 실행) 시험 → Windows 설치판·포터블 빌드 → Releases에 공개
+# latest.yml은 프로그램의 자동 업데이트가 읽는 파일이라 꼭 함께 올린다.
 # Actions 탭에서 직접 실행해도 package.json 버전(v1.2.3)으로 태그와 릴리스를 만든다. 이미 있는 버전이면 멈춘다.
 name: Release
 
@@ -40,6 +41,7 @@ jobs:
           path: |
             dist/DuetComicReader-Setup-*.exe
             dist/DuetComicReader-Portable-*.exe
+            dist/latest.yml
       - name: Release
         shell: bash
         run: |
@@ -48,4 +50,4 @@ jobs:
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "::error::$tag 는 이미 릴리스되었습니다. package.json의 version을 올린 뒤 다시 실행하세요."; exit 1; fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Duet 만화 리더 $v" --notes "압축 풀지 않고 바로 보는 만화 리더 (ZIP·CBZ·RAR·CBR·7Z·PDF)" \
-            "dist/DuetComicReader-Setup-$v.exe" "dist/DuetComicReader-Portable-$v.exe"
+            "dist/DuetComicReader-Setup-$v.exe" "dist/DuetComicReader-Setup-$v.exe.blockmap" "dist/DuetComicReader-Portable-$v.exe" dist/latest.yml

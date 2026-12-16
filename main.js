@@ -254,6 +254,53 @@ ipcMain.handle('choose-folder', async () => {
 ipcMain.handle('fullscreen', (_e, on) => { if (on == null) on = !win.isFullScreen(); win.setFullScreen(!!on); return on; });
 ipcMain.handle('show-in-folder', (_e, p) => shell.showItemInFolder(p));
 
+// ---- 자동 업데이트 (GitHub Releases) ----
+// 설치판: 새 버전을 백그라운드에서 받아 두고, 사용자가 ‘다시 시작해서 업데이트’를 누르거나 앱을 끌 때 설치
+// 포터블판: 스스로 바꿀 수 없으므로 새 버전이 있다는 것만 알리고 다운로드 페이지를 연다
+const RELEASES_URL = 'https://github.com/onikoro-kkr/duet-comic-reader/releases/latest';
+let updater = null, updState = null;
+const portable = !!process.env.PORTABLE_EXECUTABLE_FILE;
+const errMsg = e => String(e?.message || e).split('\n')[0].slice(0, 200);
+const sendUpdate = info => { if (info.state !== 'error') updState = info; if (win && !win.isDestroyed()) win.webContents.send('update-status', info); };
+ipcMain.on('app-version', e => { e.returnValue = app.getVersion(); });
+function setupUpdater(){
+  if (!app.isPackaged) return;                       // 개발 모드(npm start)에서는 확인하지 않는다
+  try { updater = require('electron-updater').autoUpdater; } catch { return; }
+  updater.autoDownload = !portable;
+  updater.autoInstallOnAppQuit = !portable;
+  updater.on('update-available', i => sendUpdate({ state: portable ? 'available' : 'downloading', version: i.version, percent: 0 }));
+  updater.on('download-progress', p => sendUpdate({ state: 'downloading', version: updState?.version, percent: Math.round(p.percent || 0) }));
+  updater.on('update-downloaded', i => sendUpdate({ state: 'ready', version: i.version }));
+  updater.on('error', e => sendUpdate({ state: 'error', message: errMsg(e) }));
+  const check = () => { if (updState?.state !== 'ready') updater.checkForUpdates().catch(e => sendUpdate({ state: 'error', message: errMsg(e) })); };
+  setTimeout(check, 8000);
+  setInterval(check, 4 * 3600e3);                    // 켜 둔 채로 오래 써도 하루 몇 번 확인
+}
+// ‘업데이트 확인’ 버튼: 지금 바로 확인해서 결과를 돌려준다
+// latest = 최신 / downloading = 받는 중(설치판) / ready = 설치 준비됨 / available = 새 버전 있음(포터블) / dev = 개발 모드 / error
+ipcMain.handle('update-state', () => ({ ...(updState || {}), current: app.getVersion(), portable, dev: !updater }));
+ipcMain.handle('update-check', async () => {
+  const current = app.getVersion();
+  if (!updater) return { state: 'dev', current };
+  if (updState?.state === 'ready') return { ...updState, current };
+  try {
+    const r = await updater.checkForUpdates();
+    const v = r?.updateInfo?.version;
+    const newer = r && (r.isUpdateAvailable ?? (v && v !== current));
+    if (!newer) return { state: 'latest', current };
+    if (updState?.state === 'ready' && updState.version === v) return { ...updState, current };
+    return portable ? { state: 'available', version: v, current } : { state: 'downloading', version: v, percent: updState?.percent || 0, current };
+  } catch (e) { return { state: 'error', message: errMsg(e), current }; }
+});
+// 렌더러가 읽던 위치를 저장한 뒤 호출: 바로 설치하고 앱을 다시 켠다
+ipcMain.handle('update-install', () => {
+  if (!updater || updState?.state !== 'ready') return false;
+  store.flush();
+  setImmediate(() => updater.quitAndInstall(true, true));
+  return true;
+});
+ipcMain.handle('open-releases', () => shell.openExternal(RELEASES_URL));
+
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   store.load();
@@ -262,6 +309,7 @@ app.whenReady().then(async () => {
   setupProtocol();
   pendingOpen = fileArg(process.argv);
   createWindow();
+  setupUpdater();
 });
 app.on('before-quit', () => store.flush());
 app.on('window-all-closed', () => app.quit());

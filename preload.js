@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const inv = (ch, ...a) => ipcRenderer.invoke(ch, ...a);
 contextBridge.exposeInMainWorld('native', {
   platform: process.platform,
+  version: (() => { try { return ipcRenderer.sendSync('app-version'); } catch { return ''; } })(),
   pathForFile: f => { try { return webUtils.getPathForFile(f) || null; } catch { return null; } },
   places: () => inv('places'),
   listDir: d => inv('list-dir', d),
@@ -25,6 +26,11 @@ contextBridge.exposeInMainWorld('native', {
   chooseFolder: () => inv('choose-folder'),
   fullscreen: on => inv('fullscreen', on),
   showInFolder: p => inv('show-in-folder', p),
+  updateState: () => inv('update-state'),
+  checkUpdate: () => inv('update-check'),
+  installUpdate: () => inv('update-install'),
+  openReleases: () => inv('open-releases'),
+  onUpdateStatus: fn => ipcRenderer.on('update-status', (_e, u) => fn(u)),
   onOpenPath: fn => ipcRenderer.on('open-path', (_e, p) => fn(p)),
   onFullscreen: fn => ipcRenderer.on('fullscreen', (_e, v) => fn(v)),
 });

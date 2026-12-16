@@ -18,9 +18,12 @@ let recent = Array.isArray(store.recent) ? store.recent : [];
 const saveRecent = () => N.storeSet('recent', recent);
 
 let toastTimer;
-function toast(msg, err = false, ms = 2600){
-  const t = $('toast');
-  t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
+// action = [버튼 글자, 누르면 할 일] (없으면 글만)
+function toast(msg, err = false, ms = 2600, action = null){
+  const t = $('toast'), b = $('toastAct');
+  $('toastMsg').textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
+  b.hidden = !action;
+  if (action) { b.textContent = action[0]; b.onclick = () => { t.hidden = true; action[1](); }; }
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 
@@ -191,6 +194,7 @@ async function showPreview(it){
   const img = $('pvImg'), ph = $('pvPh');
   img.classList.remove('ok'); img.removeAttribute('src');
   $('pvRestart').hidden = true; $('pvReveal').hidden = !it || !!it.drive;
+  $('pvForget').hidden = !it || it.isDir || !progressOf(it.path);
   if (!it) { ph.hidden = false; ph.innerHTML = '만화를 고르면<br>첫 페이지가 여기 보입니다'; $('pvName').textContent = ''; $('pvMeta').textContent = ''; $('pvRead').disabled = true; $('pvRead').textContent = '읽기'; return; }
   $('pvName').textContent = it.name;
   const meta = [];
@@ -306,11 +310,13 @@ async function renderSidebar(){
 function renderRecent(){
   const el = $('recent');
   el.innerHTML = '';
+  $('recentClear').hidden = !recent.length;
   if (!recent.length) { el.innerHTML = '<div class="empty">아직 없습니다</div>'; return; }
   for (const r of recent.slice(0, 8)) {
     const d = document.createElement('div'); d.className = 'r'; d.title = r.path;
-    d.innerHTML = `<img alt=""><div class="t"><div class="n">${esc(r.name)}</div><div class="p">${r.pages ? `${Math.min(r.page + 1, r.pages)} / ${r.pages}쪽` : ''}</div></div>`;
+    d.innerHTML = `<img alt=""><div class="t"><div class="n">${esc(r.name)}</div><div class="p">${r.pages ? `${Math.min(r.page + 1, r.pages)} / ${r.pages}쪽` : ''}</div></div><button class="x" title="기록에서 지우기">✕</button>`;
     d.onclick = () => openReader(r.path);
+    d.querySelector('.x').onclick = e => { e.stopPropagation(); forgetRecent(r.path); };
     el.appendChild(d);
     if (r.size != null) N.thumbGet(r.path, r.size, r.mtime).then(u => { if (u) d.querySelector('img').src = u; });
   }
@@ -393,17 +399,41 @@ function closeBookState(){
 }
 
 function backToLibrary(){
+  if (progTimer) saveProgress(true);  // 바로 닫아도 기록은 남긴다
   if (R.book && R.book.id) N.bookClose(R.book.id);
   closeBookState();
   R.book = null;
   showView('library');
   N.fullscreen(false);
   renderRecent();
+  tellUpdate();
   if (R.path) { const i = lib.shown.findIndex(it => it.path === R.path); if (i >= 0) { const el = filesEl.children[i]; updateItemBar(el, R.path); select(i); } }
   filesEl.focus();
 }
+// 최근 본 기록 지우기 (하나 / 전부) — 실수로 지워도 알림의 ‘되돌리기’로 살린다
+function forgetRecent(path = null){
+  const before = recent.slice();
+  recent = path ? recent.filter(r => r.path !== path) : [];
+  if (recent.length === before.length) return;
+  saveRecent(); refreshProgressUI();
+  const what = path ? `‘${baseName(path)}’ 기록을 지웠습니다.` : `최근 본 기록 ${before.length}개를 모두 지웠습니다.`;
+  toast(what, false, 6000, ['되돌리기', () => {
+    const now = new Set(recent.map(r => r.path));
+    recent = [...recent, ...before.filter(r => !now.has(r.path))].sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 200);
+    saveRecent(); refreshProgressUI();
+  }]);
+}
+function refreshProgressUI(){
+  renderRecent();
+  [...filesEl.querySelectorAll('.item')].forEach(el => { const it = lib.shown[el.dataset.i]; if (it && !it.isDir) updateItemBar(el, it.path); });
+  if (lib.sel >= 0) showPreview(lib.shown[lib.sel]);
+}
+$('recentClear').onclick = () => forgetRecent();
+$('pvForget').onclick = () => { const it = lib.shown[lib.sel]; if (it) forgetRecent(it.path); };
 function updateItemBar(el, path){
-  const pr = progressOf(path); if (!el || !pr || !pr.pages) return;
+  if (!el) return;
+  const pr = progressOf(path);
+  if (!pr || !pr.pages) { el.querySelector('.th .bar')?.remove(); return; }
   const th = el.querySelector('.th'); let bar = th.querySelector('.bar');
   if (!bar) { bar = document.createElement('span'); bar.className = 'bar'; bar.innerHTML = '<b></b>'; th.appendChild(bar); }
   bar.firstChild.style.width = Math.min(100, Math.round((pr.page + 1) / pr.pages * 100)) + '%';
@@ -491,15 +521,17 @@ async function prefetch(tk){
 }
 
 let progTimer;
-function saveProgress(){
+function saveProgress(now = false){
   clearTimeout(progTimer);
-  progTimer = setTimeout(() => {
+  const save = () => {
+    progTimer = 0;
     if (!R.book) return;
     const st = R.stat || {};
     const entry = { path: R.path, name: R.book.name, page: R.shown[0] || 0, pages: R.n, time: Date.now(), dir: prefs.dir, size: st.size, mtime: st.mtime };
     recent = [entry, ...recent.filter(r => r.path !== R.path)].slice(0, 200);
     saveRecent();
-  }, 300);
+  };
+  if (now) save(); else progTimer = setTimeout(save, 300);
 }
 
 function updatePageUI(){
@@ -700,6 +732,63 @@ document.addEventListener('drop', e => {
 
 N.onOpenPath(p => openPath(p));
 
+// =====================================================================
+// 자동 업데이트: 새 버전은 뒤에서 받아 두고, 서재 왼쪽 아래 버튼으로 알린다.
+// 읽는 중에는 방해하지 않고, 서재로 돌아왔을 때 한 번 알린다.
+// =====================================================================
+const UPD = { s: null, check: null, told: '' };
+const VER = N.version ? 'v' + N.version : '';
+function renderUpdate(){
+  const btn = $('updBtn'), note = $('updNote');
+  const c = UPD.check, u = UPD.s;
+  const st = c && ['checking', 'latest', 'error', 'dev'].includes(c.state) ? c.state : u?.state;
+  btn.disabled = st === 'checking' || st === 'downloading';
+  btn.className = st === 'ready' || st === 'available' ? 'primary' : 'ghost';
+  let label = '↻ 업데이트 확인', sub = VER ? `지금 버전 ${VER}` : '';
+  if (st === 'checking') label = '확인 중…';
+  else if (st === 'latest') { label = '✓ 최신 버전입니다'; }
+  else if (st === 'dev') { label = '↻ 업데이트 확인'; sub = '개발 모드에서는 확인하지 않습니다'; }
+  else if (st === 'error') { label = '↻ 다시 확인'; sub = '확인하지 못했습니다 — 인터넷 연결을 확인하세요'; }
+  else if (st === 'downloading') { label = `새 버전 v${u.version || ''} 받는 중…`; sub = `${u.percent || 0}% · 다 받으면 알려 드립니다`; }
+  else if (st === 'ready') { label = `⬆ 업데이트 (v${u.version})`; sub = '누르면 다시 시작해서 바로 설치합니다. 그냥 끄면 끌 때 설치됩니다.'; }
+  else if (st === 'available') { label = `⬆ 새 버전 v${u.version} 받기`; sub = '포터블판은 다운로드 페이지에서 새 파일을 받으세요.'; }
+  btn.textContent = label;
+  btn.title = st === 'error' && c?.message ? c.message : label;
+  note.innerHTML = esc(sub) + (st === 'downloading' ? `<div class="upd-bar"><b style="width:${u.percent || 0}%"></b></div>` : '');
+}
+function tellUpdate(){
+  const u = UPD.s;
+  if (!u || !['ready', 'available'].includes(u.state) || UPD.told === u.state + u.version) return;
+  if (!$('library').classList.contains('active')) return;  // 읽는 중이면 서재로 돌아왔을 때
+  UPD.told = u.state + u.version;
+  if (u.state === 'ready') toast(`새 버전 v${u.version} 설치 준비가 끝났습니다.`, false, 15000, ['다시 시작해서 업데이트', installUpdate]);
+  else toast(`새 버전 v${u.version}이 나왔습니다.`, false, 15000, ['다운로드 페이지 열기', () => N.openReleases()]);
+}
+async function installUpdate(){
+  if (R.book) { saveProgress(true); await N.storeSet('recent', recent); }  // 읽던 위치를 먼저 남긴다
+  if (!(await N.installUpdate())) toast('업데이트를 설치하지 못했습니다. 프로그램을 껐다 켜 보세요.', true, 5000);
+}
+$('updBtn').onclick = async () => {
+  const st = UPD.s?.state;
+  if (st === 'ready') return installUpdate();
+  if (st === 'available') return N.openReleases();
+  const c = UPD.check = { state: 'checking' }; renderUpdate();
+  let r; try { r = await N.checkUpdate(); } catch (e) { r = { state: 'error', message: e.message }; }
+  if (UPD.check !== c) return;
+  if (['ready', 'available', 'downloading'].includes(r.state)) { UPD.s = { ...UPD.s, ...r }; UPD.check = null; }
+  else UPD.check = r;
+  renderUpdate(); tellUpdate();
+  if (UPD.check) setTimeout(() => { if (UPD.check === r) { UPD.check = null; renderUpdate(); } }, r.state === 'error' ? 8000 : 4000);
+};
+N.onUpdateStatus(u => {
+  if (u.state === 'error') { if (UPD.s?.state === 'downloading') UPD.s = null; renderUpdate(); return; }  // 자동 확인 실패는 조용히
+  UPD.s = u; UPD.check = null;
+  renderUpdate(); tellUpdate();
+});
+N.updateState().then(u => { if (u?.state) { UPD.s = u; renderUpdate(); } });
+renderUpdate();
+
+
 // ---- 시작 ----
 applyReaderPrefs();
 setView(prefs.view);
@@ -709,4 +798,4 @@ const startDir = (store.lastDir != null && store.lastDir !== '' && (await N.stat
 await navigate(pending ? dirName(pending) : startDir, pending);
 if (pending) openReader(pending);
 filesEl.focus();
-window.__reader = { R, lib, prefs, openReader, openPath, goTo, next, prev, backToLibrary, navigate }; // 시험용
+window.__reader = { forgetRecent, getRecent: () => recent, UPD, renderUpdate, tellUpdate, R, lib, prefs, openReader, openPath, goTo, next, prev, backToLibrary, navigate }; // 시험용
