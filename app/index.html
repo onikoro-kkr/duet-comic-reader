@@ -14,6 +14,14 @@
     <button id="btnUp" class="icon" title="상위 폴더 (Backspace)">↑</button>
     <div id="crumbs" class="crumbs"></div>
     <input id="filter" type="search" placeholder="이름으로 찾기" spellcheck="false">
+    <select id="sortSel" class="sort" title="정렬 — 다 읽은 뒤 넘어갈 다음 권도 이 순서를 따릅니다">
+      <option value="name-asc">이름 (가나다·1→9)</option>
+      <option value="name-desc">이름 (역순)</option>
+      <option value="date-desc">수정한 날짜 (최신 먼저)</option>
+      <option value="date-asc">수정한 날짜 (오래된 것 먼저)</option>
+      <option value="size-desc">크기 (큰 것 먼저)</option>
+      <option value="size-asc">크기 (작은 것 먼저)</option>
+    </select>
     <div class="seg" role="group" aria-label="보기 방식">
       <button id="viewGrid" class="on" title="표지로 보기">▦</button>
       <button id="viewList" title="목록으로 보기">☰</button>

@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('native', {
   listDir: d => inv('list-dir', d),
   folderImages: d => inv('folder-images', d),
   stat: p => inv('stat', p),
-  siblings: p => inv('siblings', p),
+  siblings: (p, sort) => inv('siblings', p, sort),
   bookOpen: p => inv('book-open', p),
   bookPos: (id, i) => inv('book-pos', id, i),
   bookProgress: id => inv('book-progress', id),

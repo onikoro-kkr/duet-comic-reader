@@ -123,6 +123,17 @@ const OUT = path.join(__dirname, 'out');
   await win.keyboard.press('Escape');
   await win.waitForSelector('#library.active');
   console.log('image file ok', JSON.stringify(ib));
+  // 정렬: 크기 큰 것 먼저 → 서재 순서와 ‘다음 권’이 같은 순서를 따른다
+  await win.selectOption('#sortSel', 'size-desc');
+  const order = await win.evaluate(() => window.__reader.lib.shown.filter(x => !x.isDir).map(x => x.name));
+  if (order[0] !== 'big.cbz' || order[1] !== 'book.pdf' || order[order.length - 1] !== 'book.cb7') throw new Error('sort ' + order);
+  await win.evaluate(p => window.__reader.openPath(p), path.join(FX, 'big.cbz'));
+  await win.waitForSelector('#reader.active #spread img', { timeout: 8000 });
+  const sib = await win.evaluate(() => window.__reader.R.siblings);
+  if (!sib.next?.endsWith('book.pdf') || sib.prev) throw new Error('siblings by size ' + JSON.stringify(sib));
+  await win.keyboard.press('Escape'); await win.waitForSelector('#library.active');
+  await win.selectOption('#sortSel', 'name-asc');
+  console.log('sort ok', order.join(','));
   console.log(logs.join('\n'));
   await app.close();
 })().catch(e => { console.error(e); console.log(global.__logs && global.__logs.join('\n')); process.exit(1); });

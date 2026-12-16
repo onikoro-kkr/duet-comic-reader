@@ -180,14 +180,38 @@ ipcMain.handle('stat', async (_e, p) => {
 });
 
 // 같은 폴더의 앞·뒤 권
-ipcMain.handle('siblings', async (_e, p) => {
+ipcMain.handle('siblings', async (_e, p, sort = 'name-asc') => {
+  // 서재에서 고른 정렬 순서대로 앞·뒤 권을 정한다. 그림 폴더 책이면 옆 폴더 중 그림이 든 것들 사이에서
   try {
-    const dir = path.dirname(p);
-    const names = (await fs.readdir(dir)).filter(isComic).sort(naturalCompare);
-    const i = names.indexOf(path.basename(p));
-    return { prev: i > 0 ? path.join(dir, names[i - 1]) : null, next: i >= 0 && i < names.length - 1 ? path.join(dir, names[i + 1]) : null };
+    const dir = path.dirname(p), isDir = (await fs.stat(p)).isDirectory();
+    const ents = await fs.readdir(dir, { withFileTypes: true });
+    const list = [];
+    await Promise.all(ents.map(async d => {
+      if (d.name.startsWith('.') || d.name.startsWith('$')) return;
+      const q = path.join(dir, d.name);
+      try {
+        const st = await fs.stat(q);
+        if (isDir ? !st.isDirectory() : (st.isDirectory() || !isComic(d.name))) return;
+        if (isDir && q !== p && !(await fs.readdir(q)).some(isImageName)) return;
+        list.push({ name: d.name, path: q, size: st.size, mtime: st.mtimeMs, isDir });
+      } catch {}
+    }));
+    list.sort(sortItems(sort));
+    const i = list.findIndex(x => x.path === p);
+    return { prev: i > 0 ? list[i - 1].path : null, next: i >= 0 && i < list.length - 1 ? list[i + 1].path : null };
   } catch { return { prev: null, next: null }; }
 });
+// 정렬: name-asc/desc · date-asc/desc · size-asc/desc. 폴더는 크기가 없으니 크기순일 때 이름순. 같으면 이름순
+function sortItems(sort){
+  const [key, dir] = String(sort).split('-'), k = dir === 'desc' ? -1 : 1;
+  return (a, b) => {
+    let c = 0;
+    if (key === 'date') c = a.mtime - b.mtime;
+    else if (key === 'size' && !a.isDir && !b.isDir) c = a.size - b.size;
+    else c = naturalCompare(a.name, b.name);
+    return c * k || naturalCompare(a.name, b.name);
+  };
+}
 
 // ---- 책 열기/닫기 ----
 ipcMain.handle('book-open', async (_e, file) => {

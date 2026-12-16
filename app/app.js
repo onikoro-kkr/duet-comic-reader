@@ -13,7 +13,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let store = await N.storeGet();
 const landscape = innerWidth > innerHeight * 1.2;
-const prefs = Object.assign({ dir: 'rtl', mode: landscape ? 'double' : 'single', fit: 'fit', view: 'grid', coverAlone: true }, store.prefs || {});
+const prefs = Object.assign({ sort: 'name-asc', dir: 'rtl', mode: landscape ? 'double' : 'single', fit: 'fit', view: 'grid', coverAlone: true }, store.prefs || {});
 const savePrefs = () => N.storeSet('prefs', prefs);
 let recent = Array.isArray(store.recent) ? store.recent : [];
 const saveRecent = () => N.storeSet('recent', recent);
@@ -148,9 +148,26 @@ function renderCrumbs(){
   });
 }
 
+// 서재 정렬 (main.js 의 sortItems 와 같은 규칙). 폴더·드라이브는 언제나 위에
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+function sortItems(items){
+  const [key, dir] = prefs.sort.split('-'), k = dir === 'desc' ? -1 : 1;
+  return [...items].sort((a, b) => {
+    if (a.isDir !== b.isDir) return b.isDir - a.isDir;
+    if (a.drive || b.drive) return 0;
+    let c = key === 'date' ? a.mtime - b.mtime : key === 'size' && !a.isDir ? a.size - b.size : collator.compare(a.name, b.name);
+    return c * k || collator.compare(a.name, b.name);
+  });
+}
+$('sortSel').value = prefs.sort;
+$('sortSel').onchange = e => {
+  prefs.sort = e.target.value; savePrefs();
+  const keep = lib.shown[lib.sel]?.path; renderFiles(keep);
+  filesEl.focus();
+};
 function renderFiles(selectPath){
   const q = $('filter').value.trim().toLowerCase();
-  lib.shown = q ? lib.items.filter(it => it.name.toLowerCase().includes(q)) : lib.items;
+  lib.shown = sortItems(q ? lib.items.filter(it => it.name.toLowerCase().includes(q)) : lib.items);
   filesEl.className = 'files ' + prefs.view;
   filesEl.innerHTML = '';
   io.disconnect();
@@ -374,7 +391,7 @@ async function openReader(path, { page, atName } = {}){
     const start = page != null ? page : pr && pr.page < R.n ? pr.page : 0;
     $('rTitle').textContent = info.name;
     $('rSlider').max = R.n; $('endCard').hidden = true;
-    R.siblings = await N.siblings(path);
+    R.siblings = await N.siblings(path, prefs.sort);
     $('rPrevBook').disabled = !R.siblings.prev; $('rNextBook').disabled = !R.siblings.next;
     applyReaderPrefs();
     showView('reader');
