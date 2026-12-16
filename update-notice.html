@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>update</title>
+<style>
+  :root{ --accent:#b5502b; --bg:#fff; --ink:#1f2024; --dim:#666a73; --line:#e4e2dc; --track:#eceae4; }
+  :root.dark{ --bg:#22242b; --ink:#ececef; --dim:#a0a3ad; --line:#363944; --track:#30333d; }
+  *{ box-sizing:border-box; margin:0 }
+  html,body{ height:100%; background:var(--bg); color:var(--ink); font:14px/1.55 "Segoe UI","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; word-break:keep-all; overflow:hidden; user-select:none }
+  body{ border:1px solid var(--line); border-top:4px solid var(--accent); padding:18px 20px 16px; display:flex; flex-direction:column; -webkit-app-region:drag }
+  h1{ font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px }
+  h1::before{ content:"⬆"; display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:13px }
+  p{ margin-top:8px; color:var(--dim) }
+  .bar{ margin-top:12px; height:6px; border-radius:3px; background:var(--track); overflow:hidden }
+  .bar i{ display:block; height:100%; width:0; background:var(--accent); transition:width .3s }
+  .pt{ margin-top:4px; font-size:12px; color:var(--dim) }
+  .row{ margin-top:auto; display:flex; justify-content:flex-end; gap:8px; -webkit-app-region:no-drag }
+  button{ font:inherit; padding:6px 16px; border-radius:6px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer }
+  button:hover{ border-color:var(--accent) }
+  button.pri{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600 }
+  button.pri:hover{ filter:brightness(1.08) }
+  [hidden]{ display:none !important }
+</style>
+</head>
+<body>
+  <h1 id="t"></h1>
+  <p id="b"></p>
+  <div id="prog" hidden><div class="bar"><i id="bi"></i></div><div class="pt" id="pt"></div></div>
+  <div class="row"><button id="later"></button><button id="pri" class="pri"></button></div>
+<script>
+  // 메인 프로세스가 render(...)로 내용을 채우고, 버튼은 창 제목을 바꿔서 알린다
+  let n = 0;
+  const act = a => { document.title = 'act:' + a + ':' + (++n); };
+  document.getElementById('later').onclick = () => act('later');
+  document.getElementById('pri').onclick = () => act('primary');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') act('later'); });
+  function render(d){
+    document.documentElement.classList.toggle('dark', !!d.dark);
+    document.documentElement.style.setProperty('--accent', d.accent);
+    document.getElementById('t').textContent = d.title;
+    document.getElementById('b').textContent = d.body;
+    const prog = document.getElementById('prog');
+    prog.hidden = !d.progress;
+    document.getElementById('bi').style.width = (d.percent || 0) + '%';
+    document.getElementById('pt').textContent = d.progress || '';
+    document.getElementById('later').textContent = d.later;
+    const p = document.getElementById('pri');
+    p.textContent = d.primary; p.hidden = !d.showPrimary;
+  }
+</script>
+</body>
+</html>

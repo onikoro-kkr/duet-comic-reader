@@ -29,6 +29,8 @@
     "files": [
       "main.js",
       "preload.js",
+      "update-notice.html",
+      "update.js",
       "lib/**/*",
       "app/**/*",
       "!node_modules/7zip-bin/{mac,linux}/**",

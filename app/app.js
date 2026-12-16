@@ -428,7 +428,6 @@ function backToLibrary(){
   showView('library');
   N.fullscreen(false);
   renderRecent();
-  tellUpdate();
   if (R.path) { const i = lib.shown.findIndex(it => it.path === R.path); if (i >= 0) { const el = filesEl.children[i]; updateItemBar(el, R.path); select(i); } }
   filesEl.focus();
 }
@@ -755,10 +754,10 @@ document.addEventListener('drop', e => {
 N.onOpenPath(p => openPath(p));
 
 // =====================================================================
-// 자동 업데이트: 새 버전은 뒤에서 받아 두고, 서재 왼쪽 아래 버튼으로 알린다.
-// 읽는 중에는 방해하지 않고, 서재로 돌아왔을 때 한 번 알린다.
+// 자동 업데이트: 알림 창은 메인 프로세스(update.js)가 띄운다.
+// 서재 왼쪽 아래: ‘자동 업데이트’ 체크 + 업데이트 확인/업데이트 버튼
 // =====================================================================
-const UPD = { s: null, check: null, told: '' };
+const UPD = { s: null, check: null };
 const VER = N.version ? 'v' + N.version : '';
 function renderUpdate(){
   const btn = $('updBtn'), note = $('updNote');
@@ -771,20 +770,13 @@ function renderUpdate(){
   else if (st === 'latest') { label = '✓ 최신 버전입니다'; }
   else if (st === 'dev') { label = '↻ 업데이트 확인'; sub = '개발 모드에서는 확인하지 않습니다'; }
   else if (st === 'error') { label = '↻ 다시 확인'; sub = '확인하지 못했습니다 — 인터넷 연결을 확인하세요'; }
-  else if (st === 'downloading') { label = `새 버전 v${u.version || ''} 받는 중…`; sub = `${u.percent || 0}% · 다 받으면 알려 드립니다`; }
+  else if (st === 'downloading') { label = `새 버전 v${u.version || ''} 받는 중…`; sub = `${u.percent || 0}%`; }
   else if (st === 'ready') { label = `⬆ 업데이트 (v${u.version})`; sub = '누르면 다시 시작해서 바로 설치합니다. 그냥 끄면 끌 때 설치됩니다.'; }
-  else if (st === 'available') { label = `⬆ 새 버전 v${u.version} 받기`; sub = '포터블판은 다운로드 페이지에서 새 파일을 받으세요.'; }
+  else if (st === 'available' && u.portable) { label = `⬆ 새 버전 v${u.version} 받기`; sub = '포터블판은 다운로드 페이지에서 새 파일을 받으세요.'; }
+  else if (st === 'available') { label = `⬆ 업데이트 (v${u.version})`; sub = '누르면 받아서 다시 시작해 설치합니다.'; }
   btn.textContent = label;
   btn.title = st === 'error' && c?.message ? c.message : label;
   note.innerHTML = esc(sub) + (st === 'downloading' ? `<div class="upd-bar"><b style="width:${u.percent || 0}%"></b></div>` : '');
-}
-function tellUpdate(){
-  const u = UPD.s;
-  if (!u || !['ready', 'available'].includes(u.state) || UPD.told === u.state + u.version) return;
-  if (!$('library').classList.contains('active')) return;  // 읽는 중이면 서재로 돌아왔을 때
-  UPD.told = u.state + u.version;
-  if (u.state === 'ready') toast(`새 버전 v${u.version} 설치 준비가 끝났습니다.`, false, 15000, ['다시 시작해서 업데이트', installUpdate]);
-  else toast(`새 버전 v${u.version}이 나왔습니다.`, false, 15000, ['다운로드 페이지 열기', () => N.openReleases()]);
 }
 async function installUpdate(){
   if (R.book) { saveProgress(true); await N.storeSet('recent', recent); }  // 읽던 위치를 먼저 남긴다
@@ -793,20 +785,32 @@ async function installUpdate(){
 $('updBtn').onclick = async () => {
   const st = UPD.s?.state;
   if (st === 'ready') return installUpdate();
-  if (st === 'available') return N.openReleases();
+  if (st === 'available') {
+    if (UPD.s.portable) return N.openReleases();
+    UPD.s = { ...UPD.s, state: 'downloading', percent: 0 }; renderUpdate();
+    return N.downloadUpdate();              // 다 받으면 메인이 설치를 요청한다(onUpdateInstallRequest)
+  }
   const c = UPD.check = { state: 'checking' }; renderUpdate();
   let r; try { r = await N.checkUpdate(); } catch (e) { r = { state: 'error', message: e.message }; }
   if (UPD.check !== c) return;
   if (['ready', 'available', 'downloading'].includes(r.state)) { UPD.s = { ...UPD.s, ...r }; UPD.check = null; }
   else UPD.check = r;
-  renderUpdate(); tellUpdate();
+  renderUpdate();
   if (UPD.check) setTimeout(() => { if (UPD.check === r) { UPD.check = null; renderUpdate(); } }, r.state === 'error' ? 8000 : 4000);
+};
+// 자동 업데이트 켜기/끄기: 메인 프로세스가 userData 에 저장(껐다 켜도, 업데이트해도 유지)
+const updAuto = $('updAuto');
+updAuto.checked = N.getAutoUpdate ? N.getAutoUpdate() : true;
+updAuto.onchange = async () => {
+  const on = await N.setAutoUpdate(updAuto.checked);
+  toast(on ? '자동 업데이트를 켰습니다. 켤 때와 켜 둔 동안 새 버전을 확인합니다.' : '자동 업데이트를 껐습니다. ‘업데이트 확인’을 누를 때만 확인합니다.');
 };
 N.onUpdateStatus(u => {
   if (u.state === 'error') { if (UPD.s?.state === 'downloading') UPD.s = null; renderUpdate(); return; }  // 자동 확인 실패는 조용히
   UPD.s = u; UPD.check = null;
-  renderUpdate(); tellUpdate();
+  renderUpdate();
 });
+N.onUpdateInstallRequest?.(() => installUpdate());
 N.updateState().then(u => { if (u?.state) { UPD.s = u; renderUpdate(); } });
 renderUpdate();
 
@@ -820,4 +824,4 @@ const startDir = (store.lastDir != null && store.lastDir !== '' && (await N.stat
 await navigate(pending ? (IMAGE.test(pending) ? dirName(dirName(pending)) : dirName(pending)) : startDir, pending && IMAGE.test(pending) ? dirName(pending) : pending);
 if (pending) openPath(pending);
 filesEl.focus();
-window.__reader = { forgetRecent, getRecent: () => recent, UPD, renderUpdate, tellUpdate, R, lib, prefs, openReader, openPath, goTo, next, prev, backToLibrary, navigate }; // 시험용
+window.__reader = { forgetRecent, getRecent: () => recent, UPD, renderUpdate, R, lib, prefs, openReader, openPath, goTo, next, prev, backToLibrary, navigate }; // 시험용

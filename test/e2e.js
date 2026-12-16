@@ -85,12 +85,17 @@ const OUT = path.join(__dirname, 'out');
   await win.waitForSelector('#reader.active #spread img', { timeout: 8000 });
   await send({ state: 'ready', version: '9.9.9' });
   await win.waitForTimeout(150);
-  if (!(await win.evaluate(() => document.getElementById('toast').hidden))) throw new Error('toast shown while reading');
   await win.keyboard.press('Escape');
   await win.waitForSelector('#library.active');
   await win.waitForTimeout(100);
-  const rd = await win.evaluate(() => ({ t: updBtn.textContent, cls: updBtn.className, toast: !toast.hidden && toastAct.textContent }));
-  if (rd.cls !== 'primary' || !rd.t.includes('업데이트') || rd.toast !== '다시 시작해서 업데이트') throw new Error('ready UI ' + JSON.stringify(rd));
+  const rd = await win.evaluate(() => ({ t: updBtn.textContent, cls: updBtn.className, auto: updAuto.checked }));
+  if (rd.cls !== 'primary' || !rd.t.includes('업데이트') || !rd.auto) throw new Error('ready UI ' + JSON.stringify(rd));
+  // 자동 업데이트 끄기 → userData/update-prefs.json 에 저장
+  await win.click('#updAuto');
+  await win.waitForTimeout(200);
+  const saved = fs.readFileSync(path.join(userData, 'update-prefs.json'), 'utf8');
+  if (!saved.includes('"auto":false')) throw new Error('auto pref ' + saved);
+  await win.click('#updAuto');
   await win.screenshot({ path: path.join(OUT, '7-update.png') });
   console.log('update ui ok', JSON.stringify(rd));
   // 최근 본 기록 지우기: 하나 → 되돌리기 → 모두 지우기
