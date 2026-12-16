@@ -13,7 +13,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let store = await N.storeGet();
 const landscape = innerWidth > innerHeight * 1.2;
-const prefs = Object.assign({ sort: 'name-asc', dir: 'rtl', mode: landscape ? 'double' : 'single', fit: 'fit', view: 'grid', coverAlone: true }, store.prefs || {});
+const prefs = Object.assign({ sort: 'name-asc', dir: 'rtl', mode: landscape ? 'double' : 'single', fit: 'fit', view: 'grid', coverAlone: true, clickTurn: true, wheelReverse: false }, store.prefs || {});
 const savePrefs = () => N.storeSet('prefs', prefs);
 let recent = Array.isArray(store.recent) ? store.recent : [];
 const saveRecent = () => N.storeSet('recent', recent);
@@ -581,20 +581,34 @@ async function _goTo(i){
 }
 async function _next(){
   if (!R.book || !R.shown.length) return;
+  if (!$('endCard').hidden && $('endCard').dataset.kind === 'start') { $('endCard').hidden = true; return; }
   const p = R.shown[R.shown.length - 1] + 1;
   if (p >= R.n) return atEnd();
   await show(await layoutAt(p));
 }
 async function _prev({ toBottom = false } = {}){
   if (!R.book || !R.shown.length) return;
-  if (!$('endCard').hidden) { $('endCard').hidden = true; return; }
+  const card = $('endCard');
+  if (!card.hidden && card.dataset.kind !== 'start') { card.hidden = true; return; }
   const q = R.shown[0] - 1;
-  if (q < 0) { toast('첫 쪽입니다'); return; }
+  if (q < 0) return atStart();
   await show(await layoutEndingAt(q), { scrollTo: toBottom ? 'bottom' : 'top' });
+}
+// 첫 쪽에서 더 앞으로: 이전 권(서재의 정렬 순서)으로 넘어갈지 묻는다. 이전 권이 없으면 알리기만 한다
+function atStart(){
+  const card = $('endCard'), pv = R.siblings.prev;
+  if (!pv) { card.hidden = true; toast('이전 파일이 없습니다'); return; }
+  if (!card.hidden && card.dataset.kind === 'start') { openReader(pv); return; }
+  card.dataset.kind = 'start';
+  card.innerHTML = `<div>첫 쪽입니다.</div><div class="nm">이전 권: ${esc(baseName(pv))}</div><div class="row"><button class="primary" id="ecPrev">이전 권 열기</button><button id="ecLib">서재로</button></div><div style="font-size:12px;color:#888;margin-top:8px">한 번 더 앞으로 넘기면 이전 권이 열립니다</div>`;
+  card.hidden = false;
+  $('ecPrev').onclick = () => openReader(pv);
+  $('ecLib').onclick = backToLibrary;
 }
 function atEnd(){
   const card = $('endCard');
-  if (!card.hidden) { if (R.siblings.next) openReader(R.siblings.next, { page: 0 }); return; }
+  if (!card.hidden && card.dataset.kind === 'end') { if (R.siblings.next) openReader(R.siblings.next, { page: 0 }); return; }
+  card.dataset.kind = 'end';
   const nx = R.siblings.next;
   card.innerHTML = `<div>마지막 쪽입니다.</div>` + (nx
     ? `<div class="nm">다음 권: ${esc(baseName(nx))}</div><div class="row"><button class="primary" id="ecNext">다음 권 열기</button><button id="ecLib">서재로</button></div><div style="font-size:12px;color:#888;margin-top:8px">한 번 더 넘기면 다음 권이 열립니다</div>`
@@ -635,18 +649,22 @@ $('rSlider').addEventListener('change', e => goTo(Number(e.target.value) - 1));
 stage.addEventListener('click', e => {
   if (e.button !== 0) return;
   const x = e.clientX / innerWidth;
-  if (x < 0.3) goLeft();
-  else if (x > 0.7) goRight();
+  if (x < 0.3) { if (prefs.clickTurn) goLeft(); }          // 설정에서 끄면 양옆을 눌러도 아무 일도 없다
+  else if (x > 0.7) { if (prefs.clickTurn) goRight(); }
   else $('reader').classList.toggle('ui-hidden');
 });
-stage.addEventListener('dblclick', e => { const x = e.clientX / innerWidth; if (x >= 0.3 && x <= 0.7) N.fullscreen(); });
-stage.addEventListener('contextmenu', e => { e.preventDefault(); prev(); });
+// 더블클릭: 가운데 = 전체 화면. ‘클릭으로 쪽 넘기기’를 껐으면 양옆(빈 칸 포함) 어디서든 전체 화면
+stage.addEventListener('dblclick', e => { const x = e.clientX / innerWidth; if (!prefs.clickTurn || (x >= 0.3 && x <= 0.7)) N.fullscreen(); });
+stage.addEventListener('contextmenu', e => { e.preventDefault(); if (prefs.clickTurn) prev(); });
 
 // 휠: 화면 맞춤이면 쪽 넘김, 너비 맞춤이면 스크롤하다 끝에서 넘김
 let wheelAcc = 0, wheelLock = 0;
 stage.addEventListener('wheel', e => {
   if (e.ctrlKey) return;
   const now = performance.now();
+  // 설정 ‘휠 방향 반대로’: 휠을 내리면 앞으로, 올리면 뒤로 (너비 맞춤의 스크롤도 반대로)
+  const dy = prefs.wheelReverse ? -e.deltaY : e.deltaY;
+  if (prefs.wheelReverse) { const ev = e; e = { deltaY: dy, ctrlKey: false, preventDefault: () => ev.preventDefault() }; }
   if (prefs.fit === 'width') {
     const atBottom = stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 2;
     const atTop = stage.scrollTop <= 0;
@@ -654,7 +672,7 @@ stage.addEventListener('wheel', e => {
       e.preventDefault();
       wheelAcc += e.deltaY;
       if (now > wheelLock && Math.abs(wheelAcc) > 240) { wheelLock = now + 350; const d = wheelAcc; wheelAcc = 0; d > 0 ? next() : prev({ toBottom: true }); }
-    } else wheelAcc = 0;
+    } else { wheelAcc = 0; if (prefs.wheelReverse) { e.preventDefault(); stage.scrollTop += e.deltaY; } }
     return;
   }
   e.preventDefault();
@@ -706,12 +724,24 @@ function pokeUI(){
   }, 2200);
 }
 let lastMove = 0;
+// 전체 화면: 마우스를 움직여도 막대를 띄우지 않고, 화면 맨 위·맨 아래에 댔을 때만 그쪽 막대를 보인다
+const EDGE = 72;
+function edgeBars(y){
+  const r = $('reader');
+  const top = y <= EDGE || (r.classList.contains('show-top') && y <= $('rTop').offsetHeight + 16);
+  const bot = y >= innerHeight - EDGE || (r.classList.contains('show-bottom') && y >= innerHeight - $('rBottom').offsetHeight - 16);
+  r.classList.toggle('show-top', top); r.classList.toggle('show-bottom', bot);
+}
 $('reader').addEventListener('mousemove', e => {
+  if (isFull) edgeBars(e.clientY);
   if (Math.abs(e.movementX) + Math.abs(e.movementY) < 2) return;
   const now = performance.now(); if (now - lastMove < 100) return; lastMove = now;
   pokeUI();
 });
-N.onFullscreen(v => { isFull = v; });
+// 창 모드에서는 막대 높이만큼 만화 자리를 비운다
+function barSpace(){ const r = $('reader'); if (!$('rTop').offsetHeight) return; r.style.setProperty('--bt', $('rTop').offsetHeight + 'px'); r.style.setProperty('--bb', $('rBottom').offsetHeight + 'px'); }
+new ResizeObserver(barSpace).observe($('rTop')); new ResizeObserver(barSpace).observe($('rBottom'));
+N.onFullscreen(v => { isFull = v; const r = $('reader'); r.classList.toggle('full', v); r.classList.remove('show-top', 'show-bottom'); barSpace(); });
 
 // 미리 읽은 양 표시
 setInterval(async () => {
@@ -798,13 +828,6 @@ $('updBtn').onclick = async () => {
   renderUpdate();
   if (UPD.check) setTimeout(() => { if (UPD.check === r) { UPD.check = null; renderUpdate(); } }, r.state === 'error' ? 8000 : 4000);
 };
-// 자동 업데이트 켜기/끄기: 메인 프로세스가 userData 에 저장(껐다 켜도, 업데이트해도 유지)
-const updAuto = $('updAuto');
-updAuto.checked = N.getAutoUpdate ? N.getAutoUpdate() : true;
-updAuto.onchange = async () => {
-  const on = await N.setAutoUpdate(updAuto.checked);
-  toast(on ? '자동 업데이트를 켰습니다. 켤 때와 켜 둔 동안 새 버전을 확인합니다.' : '자동 업데이트를 껐습니다. ‘업데이트 확인’을 누를 때만 확인합니다.');
-};
 N.onUpdateStatus(u => {
   if (u.state === 'error') { if (UPD.s?.state === 'downloading') UPD.s = null; renderUpdate(); return; }  // 자동 확인 실패는 조용히
   UPD.s = u; UPD.check = null;
@@ -824,4 +847,27 @@ const startDir = (store.lastDir != null && store.lastDir !== '' && (await N.stat
 await navigate(pending ? (IMAGE.test(pending) ? dirName(dirName(pending)) : dirName(pending)) : startDir, pending && IMAGE.test(pending) ? dirName(pending) : pending);
 if (pending) openPath(pending);
 filesEl.focus();
+// =====================================================================
+// 설정 창: 클릭으로 쪽 넘기기 · 휠 방향 · 자동 업데이트
+// =====================================================================
+function openSettings(){
+  $('setClick').checked = !!prefs.clickTurn;
+  $('setWheel').checked = !!prefs.wheelReverse;
+  $('setAuto').checked = N.getAutoUpdate ? N.getAutoUpdate() : true;
+  $('settings').hidden = false;
+  $('setClose').focus();
+}
+const closeSettings = () => { $('settings').hidden = true; };
+$('btnSettings').onclick = openSettings;
+$('rSettings').onclick = openSettings;
+$('setClose').onclick = closeSettings;
+$('settings').addEventListener('mousedown', e => { if (e.target.id === 'settings') closeSettings(); });
+$('settings').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeSettings(); } });
+$('setClick').onchange = e => { prefs.clickTurn = e.target.checked; savePrefs(); };
+$('setWheel').onchange = e => { prefs.wheelReverse = e.target.checked; savePrefs(); };
+$('setAuto').onchange = async e => {
+  const on = await N.setAutoUpdate(e.target.checked);
+  toast(on ? '자동 업데이트를 켰습니다. 켤 때와 켜 둔 동안 새 버전을 확인합니다.' : '자동 업데이트를 껐습니다. ‘업데이트 확인’을 누를 때만 확인합니다.');
+};
+
 window.__reader = { forgetRecent, getRecent: () => recent, UPD, renderUpdate, R, lib, prefs, openReader, openPath, goTo, next, prev, backToLibrary, navigate }; // 시험용

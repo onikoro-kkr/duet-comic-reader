@@ -83,19 +83,42 @@ const OUT = path.join(__dirname, 'out');
   if (!dl.d || !dl.t.includes('9.9.9') || !dl.bar) throw new Error('downloading UI ' + JSON.stringify(dl));
   await win.dblclick('.item[title="mixed.cbz"]');
   await win.waitForSelector('#reader.active #spread img', { timeout: 8000 });
+  // 클릭으로 넘기기 끔 → 양옆을 눌러도 그대로 / 휠 반대로
+  {
+    const shown = () => win.evaluate(() => window.__reader.R.shown.join());
+    await win.evaluate(() => { const r = window.__reader; r.prefs.mode = 'single'; r.goTo(2); });
+    await win.waitForTimeout(300);
+    const s0 = await shown();
+    await win.evaluate(() => { window.__reader.prefs.clickTurn = false; });
+    const vp = win.viewportSize() || { width: 1280, height: 800 };
+    await win.mouse.click(vp.width * 0.1, vp.height * 0.5); await win.mouse.click(vp.width * 0.9, vp.height * 0.5, { button: 'right' }); await win.waitForTimeout(250);
+    const s1 = await shown();
+    await win.evaluate(() => { window.__reader.prefs.clickTurn = true; });
+    await win.mouse.click(vp.width * 0.9, vp.height * 0.5, { button: 'right' }); await win.waitForTimeout(300);
+    const s2 = await shown();
+    await win.evaluate(() => { window.__reader.prefs.wheelReverse = true; window.__reader.prefs.fit = 'fit'; });
+    await win.mouse.move(vp.width * 0.5, vp.height * 0.5); await win.mouse.wheel(0, 120); await win.waitForTimeout(300);
+    const s3 = await shown();
+    await win.evaluate(() => { window.__reader.prefs.wheelReverse = false; });
+    if (s1 !== s0 || s2 === s0 || +s3 >= +s2) throw new Error('click/wheel ' + [s0, s1, s2, s3]);
+    console.log('click/wheel ok', [s0, s1, s2, s3].join(' → '));
+  }
   await send({ state: 'ready', version: '9.9.9' });
   await win.waitForTimeout(150);
   await win.keyboard.press('Escape');
   await win.waitForSelector('#library.active');
   await win.waitForTimeout(100);
-  const rd = await win.evaluate(() => ({ t: updBtn.textContent, cls: updBtn.className, auto: updAuto.checked }));
+  const rd = await win.evaluate(() => ({ t: updBtn.textContent, cls: updBtn.className, auto: true }));
   if (rd.cls !== 'primary' || !rd.t.includes('업데이트') || !rd.auto) throw new Error('ready UI ' + JSON.stringify(rd));
   // 자동 업데이트 끄기 → userData/update-prefs.json 에 저장
-  await win.click('#updAuto');
+  await win.click('#btnSettings'); await win.waitForSelector('#settings:not([hidden])');
+  if (!(await win.isChecked('#setAuto')) || !(await win.isChecked('#setClick')) || (await win.isChecked('#setWheel'))) throw new Error('settings defaults');
+  await win.screenshot({ path: path.join(OUT, '7b-settings.png') });
+  await win.click('#setAuto');
   await win.waitForTimeout(200);
   const saved = fs.readFileSync(path.join(userData, 'update-prefs.json'), 'utf8');
   if (!saved.includes('"auto":false')) throw new Error('auto pref ' + saved);
-  await win.click('#updAuto');
+  await win.click('#setAuto'); await win.click('#setClose');
   await win.screenshot({ path: path.join(OUT, '7-update.png') });
   console.log('update ui ok', JSON.stringify(rd));
   // 최근 본 기록 지우기: 하나 → 되돌리기 → 모두 지우기
@@ -136,6 +159,20 @@ const OUT = path.join(__dirname, 'out');
   await win.waitForSelector('#reader.active #spread img', { timeout: 8000 });
   const sib = await win.evaluate(() => window.__reader.R.siblings);
   if (!sib.next?.endsWith('book.pdf') || sib.prev) throw new Error('siblings by size ' + JSON.stringify(sib));
+  // 첫 쪽에서 앞으로: 이전 권이 없으면 알리기만, 있으면 묻는 창 → 한 번 더 넘기면 이전 권
+  await win.evaluate(() => window.__reader.goTo(0)); await win.waitForTimeout(300);
+  await win.evaluate(() => window.__reader.prev()); await win.waitForTimeout(300);
+  const np = await win.evaluate(() => ({ msg: document.getElementById('toastMsg').textContent, card: !document.getElementById('endCard').hidden, path: window.__reader.R.path }));
+  if (np.msg !== '이전 파일이 없습니다' || np.card || !np.path.endsWith('big.cbz')) throw new Error('no prev ' + JSON.stringify(np));
+  await win.evaluate(p => window.__reader.openReader(p, { page: 0 }), path.join(FX, 'book.pdf'));
+  await win.waitForSelector('#reader.active #spread img, #reader.active #spread canvas', { timeout: 8000 }); await win.waitForTimeout(300);
+  await win.evaluate(() => window.__reader.prev()); await win.waitForTimeout(300);
+  const pc = await win.evaluate(() => document.getElementById('endCard').textContent);
+  if (!pc.includes('이전 권: big.cbz')) throw new Error('prev card ' + pc);
+  await win.evaluate(() => window.__reader.prev()); await win.waitForTimeout(800);
+  const pp = await win.evaluate(() => window.__reader.R.path);
+  if (!pp.endsWith('big.cbz')) throw new Error('prev open ' + pp);
+  console.log('prev book ok');
   await win.keyboard.press('Escape'); await win.waitForSelector('#library.active');
   await win.selectOption('#sortSel', 'name-asc');
   console.log('sort ok', order.join(','));

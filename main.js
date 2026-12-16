@@ -1,5 +1,7 @@
 // Duet Comic Reader — Electron 메인 프로세스
 const { app, BrowserWindow, ipcMain, dialog, protocol, shell, Menu } = require('electron');
+// 외부 접속 차단: 업데이트 확인 말고는 인터넷에 나가지 않는다 (netguard.js)
+const guard = require('./netguard')({ extra: [] });
 const path = require('path');
 const fs = require('fs/promises');
 const fss = require('fs');

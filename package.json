@@ -29,6 +29,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "netguard.js",
       "update-notice.html",
       "update.js",
       "lib/**/*",

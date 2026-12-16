@@ -26,6 +26,7 @@
       <button id="viewGrid" class="on" title="표지로 보기">▦</button>
       <button id="viewList" title="목록으로 보기">☰</button>
     </div>
+    <button id="btnSettings" class="icon ghost" title="설정">⚙</button>
     <button id="btnOpenFile" class="primary">파일 열기</button>
   </header>
 
@@ -40,7 +41,6 @@
       <div id="drives" class="places"></div>
       <button id="btnChooseFolder" class="ghost">폴더 고르기…</button>
       <div id="upd" class="upd">
-        <label class="upd-auto" title="켜 두면 켤 때와 켜 둔 동안 새 버전을 확인해 알려 주고 업데이트합니다. 끄면 ‘업데이트 확인’을 누를 때만 확인합니다."><input type="checkbox" id="updAuto"> 자동 업데이트</label>
         <button id="updBtn" class="ghost"></button>
         <div id="updNote" class="upd-note"></div>
       </div>
@@ -84,6 +84,7 @@
       <button id="fFit" title="화면에 맞춤 (W)">화면 맞춤</button>
       <button id="fWidth" title="너비에 맞춤 — 위아래로 스크롤 (W)">너비 맞춤</button>
     </div>
+    <button id="rSettings" class="icon" title="설정">⚙</button>
     <button id="rFull" class="icon" title="전체 화면 (F · F11 · 더블클릭)">⛶</button>
   </header>
 
@@ -96,6 +97,18 @@
     <span id="rCache" class="r-cache" title="미리 읽어 둔 쪽"></span>
   </footer>
 </section>
+
+<div id="settings" class="dlg-wrap" hidden>
+  <div class="dlg" role="dialog" aria-label="설정">
+    <h2>설정</h2>
+    <h4>넘기기</h4>
+    <label class="opt"><input type="checkbox" id="setClick"><span>클릭으로 쪽 넘기기<small>화면 왼쪽·오른쪽을 누르면 이전·다음 쪽으로, 마우스 오른쪽 버튼을 누르면 이전 쪽으로 넘깁니다. 끄면 눌러도 아무 일도 일어나지 않습니다.</small></span></label>
+    <label class="opt"><input type="checkbox" id="setWheel"><span>휠 방향 반대로<small>휠을 내리면 이전 쪽, 올리면 다음 쪽으로 넘깁니다. ‘너비 맞춤’의 스크롤도 반대로 움직입니다.</small></span></label>
+    <h4>업데이트</h4>
+    <label class="opt"><input type="checkbox" id="setAuto"><span>자동 업데이트<small>켜 두면 켤 때 새 버전을 확인해 바로 업데이트하고, 켜 둔 동안에도 주기적으로 확인해 알려 줍니다. 끄면 서재 왼쪽 아래 ‘업데이트 확인’을 누를 때만 확인하고, ‘업데이트’를 눌러야 설치합니다.</small></span></label>
+    <div class="dlg-foot"><button id="setClose" class="primary">닫기</button></div>
+  </div>
+</div>
 
 <div id="drop" class="drop" hidden><div>여기에 놓으면 바로 열립니다</div></div>
 <div id="toast" class="toast" hidden><span id="toastMsg"></span><button id="toastAct" class="primary small" hidden></button></div>
