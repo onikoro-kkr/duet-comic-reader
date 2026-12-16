@@ -34,7 +34,9 @@ input[type=search]:focus{border-color:var(--accent)}
 .crumbs span:hover{background:var(--panel2);color:var(--text)}
 .crumbs i{color:#555a66;font-style:normal}
 .lib-body{flex:1;display:flex;min-height:0}
-.sidebar{width:220px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:8px 8px 16px}
+.sidebar{width:220px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:8px 8px 12px;display:flex;flex-direction:column}
+.sidebar .studio{margin-top:auto;padding:18px 6px 0;opacity:.75}
+.sidebar .studio img{width:150px;display:block}
 .sidebar h3{font-size:12px;color:var(--dim);font-weight:600;margin:14px 6px 6px;letter-spacing:.02em}
 .places div,.recent .r{padding:6px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .places div:hover,.recent .r:hover{background:var(--panel2)}

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "압축 풀지 않고 바로 보는 만화 리더 (ZIP·CBZ·RAR·CBR·7Z·PDF)",
   "main": "main.js",
-  "author": "Duet",
+  "author": "Nyan Signal Studio",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
@@ -79,6 +79,7 @@
     },
     "portable": {
       "artifactName": "DuetComicReader-Portable-${version}.exe"
-    }
+    },
+    "copyright": "Copyright © 2026 Nyan Signal Studio"
   }
 }
