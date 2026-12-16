@@ -107,6 +107,9 @@ button.link.mini:hover{color:var(--text);text-decoration:underline}
 #reader{background:#0c0c0e}
 .stage{position:absolute;inset:0;overflow:hidden;display:flex}
 .stage.width{overflow-y:auto;overflow-x:hidden}
+.stage.height{overflow-x:auto;overflow-y:hidden}
+.stage.height .spread{height:100%}
+.stage.height .spread img{height:100%;width:auto;max-width:none}
 .spread{margin:auto;display:flex;align-items:center;justify-content:center;gap:0}
 .stage.fit .spread{width:100%;height:100%}
 .stage.rtl .spread{flex-direction:row-reverse}

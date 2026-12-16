@@ -351,9 +351,10 @@ function applyReaderPrefs(){
   $('reader').classList.toggle('rtl', prefs.dir === 'rtl');
   stage.classList.toggle('fit', prefs.fit === 'fit');
   stage.classList.toggle('width', prefs.fit === 'width');
+  stage.classList.toggle('height', prefs.fit === 'height');
   $('mSingle').classList.toggle('on', prefs.mode === 'single'); $('mDouble').classList.toggle('on', prefs.mode === 'double');
   $('dRtl').classList.toggle('on', prefs.dir === 'rtl'); $('dLtr').classList.toggle('on', prefs.dir === 'ltr');
-  $('fFit').classList.toggle('on', prefs.fit === 'fit'); $('fWidth').classList.toggle('on', prefs.fit === 'width');
+  $('fFit').classList.toggle('on', prefs.fit === 'fit'); $('fWidth').classList.toggle('on', prefs.fit === 'width'); $('fHeight').classList.toggle('on', prefs.fit === 'height');
 }
 
 async function openPath(p){
@@ -469,6 +470,7 @@ function loadImg(i){
     if (R.pdf) {
       const box = prefs.fit === 'width'
         ? { w: screen.width * devicePixelRatio, h: 1e6 }
+        : prefs.fit === 'height' ? { w: 1e6, h: screen.height * devicePixelRatio }
         : { w: screen.width * devicePixelRatio, h: screen.height * devicePixelRatio };
       const { blob } = await renderPage(R.pdf, i, box);
       url = blobUrl = URL.createObjectURL(blob);
@@ -517,6 +519,7 @@ async function show(indices, { scrollTo = 'top' } = {}){
     const d = document.createElement('div'); d.style.cssText = 'color:#888;padding:40px'; d.textContent = (indices[k] + 1) + '쪽을 읽지 못했습니다'; return d;
   }));
   stage.scrollTop = scrollTo === 'bottom' ? stage.scrollHeight : 0;
+  stage.scrollLeft = prefs.dir === 'rtl' ? stage.scrollWidth : 0;   // 높이 맞춤으로 옆이 넘칠 때: 읽기 시작하는 쪽부터
   $('endCard').hidden = true;
   updatePageUI();
   if (R.book.id) N.bookPos(R.book.id, indices[0]);
@@ -635,6 +638,7 @@ $('dRtl').onclick = () => setDir('rtl');
 $('dLtr').onclick = () => setDir('ltr');
 $('fFit').onclick = () => setFit('fit');
 $('fWidth').onclick = () => setFit('width');
+$('fHeight').onclick = () => setFit('height');
 $('rBack').onclick = backToLibrary;
 $('rFull').onclick = () => N.fullscreen();
 $('rPrevBook').onclick = () => R.siblings.prev && openReader(R.siblings.prev);
@@ -661,6 +665,7 @@ stage.addEventListener('contextmenu', e => { e.preventDefault(); if (prefs.click
 let wheelAcc = 0, wheelLock = 0;
 stage.addEventListener('wheel', e => {
   if (e.ctrlKey) return;
+  if (e.shiftKey && prefs.fit === 'height') return;      // 높이 맞춤: Shift+휠로 옆으로 스크롤
   const now = performance.now();
   // 설정 ‘휠 방향 반대로’: 휠을 내리면 앞으로, 올리면 뒤로 (너비 맞춤의 스크롤도 반대로)
   const dy = prefs.wheelReverse ? -e.deltaY : e.deltaY;
@@ -705,7 +710,7 @@ function readerKey(e){
     case '1': setMode('single'); break;
     case '2': setMode('double'); break;
     case 'r': case 'R': setDir(prefs.dir === 'rtl' ? 'ltr' : 'rtl'); toast(prefs.dir === 'rtl' ? '오른쪽 → 왼쪽 (일본식)' : '왼쪽 → 오른쪽 (한국식)'); break;
-    case 'w': case 'W': setFit(prefs.fit === 'fit' ? 'width' : 'fit'); break;
+    case 'w': case 'W': setFit(prefs.fit === 'fit' ? 'width' : prefs.fit === 'width' ? 'height' : 'fit'); break;
     case 'm': case 'M': $('reader').classList.toggle('ui-hidden'); break;
     default: return;
   }
