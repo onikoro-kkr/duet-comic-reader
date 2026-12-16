@@ -55,7 +55,7 @@ npm run dist   # Windows 설치판·포터블 exe (dist/)
 ```
 화면 시험: `xvfb-run node test/e2e.js` (FX=시험 파일 폴더, 결과 화면은 test/out/).
 
-배포: `package.json`의 `version`을 올리고 `v1.0.1` 같은 태그를 push하면 GitHub Actions가 시험 → 빌드 → Releases 공개까지 합니다. Actions 탭에서 **Release → Run workflow**로 실행하면 빌드만 하고 결과는 아티팩트로 받습니다.
+배포: `package.json`의 `version`을 올리고 `v1.0.1` 같은 태그를 push하면 GitHub Actions가 시험 → 빌드 → Releases 공개까지 합니다. Actions 탭에서 **Release → Run workflow**를 눌러도 같은 일을 합니다(그 버전의 태그를 만들어 줌).
 
 ---
 

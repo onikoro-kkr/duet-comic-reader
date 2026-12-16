@@ -1,5 +1,5 @@
 # v1.0.0 같은 태그를 올리거나(또는 Actions 탭에서 직접 실행) 시험 → Windows 설치판·포터블 빌드 → Releases에 공개
-# Actions 탭에서 직접 실행하면 빌드만 하고 결과는 아티팩트로 받는다(릴리스는 태그를 올렸을 때만).
+# Actions 탭에서 직접 실행해도 package.json 버전(v1.2.3)으로 태그와 릴리스를 만든다. 이미 있는 버전이면 멈춘다.
 name: Release
 
 on:
@@ -40,12 +40,12 @@ jobs:
           path: |
             dist/DuetComicReader-Setup-*.exe
             dist/DuetComicReader-Portable-*.exe
-      - name: Release (태그로 실행했을 때만)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Release
         shell: bash
         run: |
-          v=$(node -p "require('./package.json').version")
-          if [[ "v$v" != "$GITHUB_REF_NAME" ]]; then echo "::error::태그 $GITHUB_REF_NAME 와 package.json 버전 v$v 가 다릅니다."; exit 1; fi
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --latest \
+          v=$(node -p "require('./package.json').version"); tag="v$v"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$tag" ]]; then echo "::error::태그 $GITHUB_REF_NAME 와 package.json 버전 $tag 가 다릅니다."; exit 1; fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "::error::$tag 는 이미 릴리스되었습니다. package.json의 version을 올린 뒤 다시 실행하세요."; exit 1; fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Duet 만화 리더 $v" --notes "압축 풀지 않고 바로 보는 만화 리더 (ZIP·CBZ·RAR·CBR·7Z·PDF)" \
             "dist/DuetComicReader-Setup-$v.exe" "dist/DuetComicReader-Portable-$v.exe"
