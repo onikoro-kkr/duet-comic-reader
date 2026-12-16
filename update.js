@@ -43,6 +43,9 @@ module.exports = function setupUpdates({ releasesUrl, getWin, beforeInstall = ()
   let notice = null, noticeData = null;
 
   const errMsg = e => String(e?.message || e).split('\n')[0].slice(0, 200);
+  // 릴리스를 찾지 못함(저장소 비공개·아직 릴리스 없음 등)은 오류가 아니라 ‘새 업데이트 없음’으로 본다
+  const notFound = e => /ERR_UPDATER_(LATEST_VERSION_NOT_FOUND|CHANNEL_FILE_NOT_FOUND|NO_PUBLISHED_VERSIONS|INVALID_RELEASE_FEED)/.test(e?.code || '')
+    || /\b40[134]\b|not found|cannot find|unable to find|no published versions/i.test(String(e?.message || e));
   const win = () => { const w = getWin(); return w && !w.isDestroyed() ? w : null; };
   const send = info => {
     if (info.state !== 'error') state = info;
@@ -71,7 +74,7 @@ module.exports = function setupUpdates({ releasesUrl, getWin, beforeInstall = ()
       if (state?.state === 'ready' && state.version === v) return { ...state, current, portable, auto: prefs.auto };
       if (!portable && updater.autoDownload) return { state: 'downloading', version: v, percent: state?.percent || 0, current, portable, auto: prefs.auto };
       return { state: 'available', version: v, url: releasesUrl, current, portable, auto: prefs.auto };
-    } catch (e) { return { state: 'error', message: errMsg(e), current }; }
+    } catch (e) { return notFound(e) ? { state: 'latest', current } : { state: 'error', message: errMsg(e), current }; }
   });
   // ‘업데이트’ 버튼(아직 안 받은 새 버전): 받기 시작하고, 다 받으면 렌더러에 저장 후 설치를 요청한다
   ipcMain.handle('update-download', async () => {
@@ -113,7 +116,7 @@ module.exports = function setupUpdates({ releasesUrl, getWin, beforeInstall = ()
     if (state?.state === 'ready') { if (why === 'periodic') announce(state.version); return; }
     if (state?.state === 'downloading') return;
     mode = why;
-    updater.checkForUpdates().catch(e => send({ state: 'error', message: errMsg(e) }));
+    updater.checkForUpdates().catch(e => { if (!notFound(e)) send({ state: 'error', message: errMsg(e) }); });
   }
 
   // ---- 알림 창 ----
@@ -220,6 +223,7 @@ module.exports = function setupUpdates({ releasesUrl, getWin, beforeInstall = ()
     if (prefs.auto && mode !== 'manual') announce(i.version, 'periodic');
   });
   updater.on('error', e => {
+    if (notFound(e)) { if (state?.state === 'downloading') state = null; if (noticeData?.kind === 'startup') closeNotice(); return; }   // 업데이트 없음: 조용히
     send({ state: 'error', message: errMsg(e) });
     if (noticeData?.kind === 'startup') closeNotice();    // 켤 때 받다가 실패하면 조용히 넘어간다(다음 확인 때 다시)
   });
