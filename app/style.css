@@ -141,6 +141,10 @@ button.link.mini:hover{color:var(--text);text-decoration:underline}
 .r-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .r-page{min-width:70px;text-align:center;font-variant-numeric:tabular-nums;color:var(--dim)}
 #rSlider{flex:1;accent-color:var(--accent)}
+.r-auto{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#rAuto.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.r-autosec{padding:2px 4px;font-size:12px}
+.r-autonext{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--dim);cursor:pointer}
 .stage.rtl ~ .r-bottom #rSlider, #reader.rtl #rSlider{direction:rtl}
 .r-cache{font-size:11px;color:#666a75;min-width:90px;text-align:right}
 .spinner{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border:3px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;z-index:4}

@@ -137,3 +137,15 @@ Downloads
 Bilder
 Diese Datei enthält keine Bilder
 Keine PDF-Datei
+Nächste Datei: {name}
+Letzte Seite – automatisches Blättern gestoppt
+Das ist die letzte Seite
+Automatisch blättern: alle {n} s
+Automatisches Blättern gestoppt
+Stopp
+Auto-Blättern
+Automatisch blättern (A) – blättert alle paar Sekunden zur nächsten Seite. Zum Anhalten auf die Seite klicken oder diese Taste erneut drücken.
+Alle {n} s
+Wie oft geblättert wird
+Mit nächster Datei weiter
+Auf der letzten Seite nicht anhalten, sondern die nächste Datei öffnen und weiterblättern

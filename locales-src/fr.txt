@@ -137,3 +137,15 @@ Téléchargements
 Images
 Ce fichier ne contient aucune image
 Ce n’est pas un PDF
+Fichier suivant : {name}
+Dernière page — défilement auto arrêté
+C’est la dernière page
+Défilement auto : toutes les {n} s
+Défilement auto arrêté
+Arrêter
+Défilement auto
+Défilement auto (A) — passe à la page suivante toutes les quelques secondes. Cliquez sur la page ou rappuyez sur ce bouton pour arrêter.
+Toutes les {n} s
+Fréquence de changement de page
+Enchaîner le fichier suivant
+À la dernière page, ouvrir le fichier suivant et continuer au lieu de s’arrêter

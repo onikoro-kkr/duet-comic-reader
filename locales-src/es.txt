@@ -137,3 +137,15 @@ Descargas
 Imágenes
 Este archivo no tiene imágenes
 No es un PDF
+Siguiente archivo: {name}
+Última página: avance automático detenido
+Esta es la última página
+Avance automático: cada {n} s
+Avance automático detenido
+Detener
+Avance automático
+Avance automático (A): pasa a la página siguiente cada pocos segundos. Haz clic en la página o vuelve a pulsar este botón para detenerlo.
+Cada {n} s
+Cada cuánto pasar la página
+Seguir con el siguiente archivo
+En la última página, abrir el siguiente archivo y seguir en lugar de detenerse

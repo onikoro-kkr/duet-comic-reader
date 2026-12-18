@@ -137,3 +137,15 @@ Downloads
 Pictures
 This file has no images
 Not a PDF
+Next file: {name}
+Last page — auto-advance stopped
+This is the last page
+Auto-advance: every {n} s
+Auto-advance stopped
+Stop
+Auto-advance
+Auto-advance (A) — turns to the next page every few seconds. Click the page or press this button again to stop.
+Every {n} s
+How often to turn the page
+Continue to next file
+At the last page, open the next file and keep going instead of stopping

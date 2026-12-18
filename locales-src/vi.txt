@@ -137,3 +137,15 @@ Tải xuống
 Ảnh
 Tệp này không có ảnh
 Không phải tệp PDF
+Tệp tiếp theo: {name}
+Trang cuối — đã dừng tự lật trang
+Đây là trang cuối
+Tự lật trang: mỗi {n} giây
+Đã dừng tự lật trang
+Dừng
+Tự lật trang
+Tự lật trang (A) — chuyển sang trang tiếp theo sau mỗi vài giây. Nhấp vào trang hoặc bấm lại nút này để dừng.
+Mỗi {n} giây
+Bao lâu lật một trang
+Tiếp tục sang tệp sau
+Ở trang cuối, mở tệp tiếp theo và lật tiếp thay vì dừng

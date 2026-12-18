@@ -137,3 +137,15 @@ Unduhan
 Gambar
 File ini tidak berisi gambar
 Bukan file PDF
+File berikutnya: {name}
+Halaman terakhir — balik otomatis dihentikan
+Ini halaman terakhir
+Balik otomatis: tiap {n} dtk
+Balik otomatis dihentikan
+Berhenti
+Balik otomatis
+Balik otomatis (A) — pindah ke halaman berikutnya setiap beberapa detik. Klik halaman atau tekan tombol ini lagi untuk berhenti.
+Tiap {n} dtk
+Seberapa sering membalik halaman
+Lanjut ke file berikutnya
+Di halaman terakhir, buka file berikutnya dan lanjutkan alih-alih berhenti

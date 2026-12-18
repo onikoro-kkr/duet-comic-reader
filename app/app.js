@@ -15,7 +15,7 @@ const errText = e => String(e?.message || e).replace(/^Error invoking remote met
 
 let store = await N.storeGet();
 const landscape = innerWidth > innerHeight * 1.2;
-const prefs = Object.assign({ sort: 'name-asc', dir: 'rtl', mode: landscape ? 'double' : 'single', fit: 'fit', view: 'grid', coverAlone: true, clickTurn: true, wheelReverse: false }, store.prefs || {});
+const prefs = Object.assign({ sort: 'name-asc', dir: 'rtl', mode: landscape ? 'double' : 'single', fit: 'fit', view: 'grid', coverAlone: true, clickTurn: true, wheelReverse: false, autoSec: 5, autoNext: false }, store.prefs || {});
 const savePrefs = () => N.storeSet('prefs', prefs);
 
 // ---- 언어: 설정에서 고른 것 → (처음 켤 때) 설치할 때 고른 것 → 처음 켤 때 고르는 창 ----
@@ -447,6 +447,7 @@ function closeBookState(){
 }
 
 function backToLibrary(){
+  autoStop();
   if (progTimer) saveProgress(true);  // 바로 닫아도 기록은 남긴다
   if (R.book && R.book.id) N.bookClose(R.book.id);
   closeBookState();
@@ -597,7 +598,56 @@ function updatePageUI(){
   $('rPageR').textContent = Math.round(b / R.n * 100) + '%';
   $('rSlider').value = a;
   document.title = `${R.book.name} — ${label}/${R.n}`;
+  autoArm();                                            // 쪽이 바뀌면(손으로 넘겨도) 다음 자동 넘김까지 다시 센다
 }
+
+// ---------- 자동 넘김 (슬라이드) ----------
+// 정한 초마다 다음 쪽으로. 마지막 쪽이면 멈춘다(‘다음 파일로 이어서’를 켜면 다음 파일을 열어 계속).
+// 화면을 누르거나 자동 넘김 단추를 다시 누르면 멈춘다. 서재로 돌아가도 멈춘다.
+const AUTO_SECS = [1, 2, 3, 5, 7, 10, 15, 20, 30, 60];
+const auto = { on: false, timer: 0 };
+function autoArm(){ clearTimeout(auto.timer); if (auto.on) auto.timer = setTimeout(autoStep, (prefs.autoSec || 5) * 1000); }
+const lastShown = () => R.shown.length && R.shown[R.shown.length - 1] >= R.n - 1;
+async function autoStep(){
+  if (!auto.on) return;
+  if (!R.book || $('reader').classList.contains('active') === false) return autoStop();
+  if (opening || navPending) return autoArm();           // 아직 넘기는 중이면 조금 뒤에
+  if (lastShown()) {
+    const nx = R.siblings.next;
+    if (prefs.autoNext && nx) { toast(t('다음 파일: {name}', { name: baseName(nx) })); await openReader(nx, { page: 0 }); if (auto.on && R.path !== nx) autoStop(); return; }
+    return autoStop(t('마지막 쪽이라 자동 넘김을 멈췄습니다'));
+  }
+  next();
+}
+function autoStart(){
+  if (!R.book) return;
+  if (lastShown() && !(prefs.autoNext && R.siblings.next)) { toast(t('마지막 쪽입니다')); return; }
+  auto.on = true; $('endCard').hidden = true; autoUI(); autoArm();
+  toast(t('자동 넘김: {n}초마다', { n: prefs.autoSec }));
+}
+function autoStop(msg){
+  const was = auto.on; auto.on = false; clearTimeout(auto.timer); autoUI();
+  if (was) toast(msg || t('자동 넘김을 멈췄습니다'));
+}
+const autoToggle = () => auto.on ? autoStop() : autoStart();
+function autoUI(){
+  const b = $('rAuto'); b.classList.toggle('on', auto.on);
+  b.textContent = auto.on ? '⏸ ' + t('멈춤') : '▶ ' + t('자동 넘김');
+  b.title = t('자동 넘김 (A) — 정한 초마다 다음 쪽으로 넘깁니다. 화면을 누르거나 이 단추를 다시 누르면 멈춥니다.');
+}
+(function initAuto(){
+  const sel = $('rAutoSec');
+  if (!AUTO_SECS.includes(+prefs.autoSec)) prefs.autoSec = 5;
+  sel.innerHTML = AUTO_SECS.map(n => `<option value="${n}"${n === +prefs.autoSec ? ' selected' : ''}>${esc(t('{n}초마다', { n }))}</option>`).join('');
+  sel.title = t('몇 초마다 넘길지');
+  sel.onchange = () => { prefs.autoSec = +sel.value; savePrefs(); autoArm(); };
+  $('rAutoNext').checked = !!prefs.autoNext;
+  $('rAutoNext').onchange = e => { prefs.autoNext = e.target.checked; savePrefs(); };
+  $('rAutoNextL').querySelector('span').textContent = t('다음 파일로 이어서');
+  $('rAutoNextL').title = t('마지막 쪽에서 멈추지 않고 다음 파일을 열어 계속 넘깁니다');
+  $('rAuto').onclick = autoToggle;
+  autoUI();
+})();
 
 // 넘김 명령은 줄을 세워 차례로 처리 (키를 빠르게 연타해도 한 번도 빠지지 않게). 너무 밀리면 버린다
 let navChain = Promise.resolve(), navPending = 0;
@@ -684,6 +734,7 @@ $('rSlider').addEventListener('change', e => goTo(Number(e.target.value) - 1));
 // 화면 클릭: 왼쪽 30% / 오른쪽 30% = 넘기기, 가운데 = 메뉴 보이기/숨기기
 stage.addEventListener('click', e => {
   if (e.button !== 0) return;
+  if (auto.on) return autoStop();                         // 자동 넘김 중에 화면을 누르면 멈추기만 한다
   const x = e.clientX / innerWidth;
   if (x < 0.3) { if (prefs.clickTurn) goLeft(); }          // 설정에서 끄면 양옆을 눌러도 아무 일도 없다
   else if (x > 0.7) { if (prefs.clickTurn) goRight(); }
@@ -691,7 +742,7 @@ stage.addEventListener('click', e => {
 });
 // 더블클릭: 가운데 = 전체 화면. ‘클릭으로 쪽 넘기기’를 껐으면 양옆(빈 칸 포함) 어디서든 전체 화면
 stage.addEventListener('dblclick', e => { const x = e.clientX / innerWidth; if (!prefs.clickTurn || (x >= 0.3 && x <= 0.7)) N.fullscreen(); });
-stage.addEventListener('contextmenu', e => { e.preventDefault(); if (prefs.clickTurn) prev(); });
+stage.addEventListener('contextmenu', e => { e.preventDefault(); if (auto.on) return autoStop(); if (prefs.clickTurn) prev(); });
 
 // 휠: 화면 맞춤이면 쪽 넘김, 너비 맞춤이면 스크롤하다 끝에서 넘김
 let wheelAcc = 0, wheelLock = 0;
@@ -750,6 +801,7 @@ function readerKey(e){
     case 'r': case 'R': setDir(prefs.dir === 'rtl' ? 'ltr' : 'rtl'); toast(prefs.dir === 'rtl' ? t('오른쪽 → 왼쪽 (일본식)') : t('왼쪽 → 오른쪽 (한국식)')); break;
     case 'w': case 'W': setFit(prefs.fit === 'fit' ? 'width' : prefs.fit === 'width' ? 'height' : 'fit'); break;
     case 'm': case 'M': $('reader').classList.toggle('ui-hidden'); break;
+    case 'a': case 'A': autoToggle(); break;
     default: return;
   }
   e.preventDefault();

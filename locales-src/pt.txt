@@ -137,3 +137,15 @@ Downloads
 Imagens
 Este arquivo não tem imagens
 Não é um PDF
+Próximo arquivo: {name}
+Última página — avanço automático parado
+Esta é a última página
+Avanço automático: a cada {n} s
+Avanço automático parado
+Parar
+Avanço automático
+Avanço automático (A) — passa para a próxima página a cada poucos segundos. Clique na página ou pressione este botão de novo para parar.
+A cada {n} s
+Com que frequência virar a página
+Continuar no próximo arquivo
+Na última página, abrir o próximo arquivo e continuar em vez de parar
