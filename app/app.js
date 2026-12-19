@@ -204,7 +204,7 @@ function renderFiles(selectPath){
     const el = document.createElement('div');
     el.className = 'item'; el.dataset.i = i; el.title = it.name;
     const pr = !it.isDir && !it.img && progressOf(it.path);
-    const pct = pr && pr.pages ? Math.min(100, Math.round((pr.page + 1) / pr.pages * 100)) : 0;
+    const pct = pr && pr.pages ? (pr.end ? 100 : Math.min(100, Math.round((pr.page + 1) / pr.pages * 100))) : 0;
     const icon = it.isDir ? (it.drive ? '🖴' : '📁') : it.img ? '🖼' : (/\.pdf$/i.test(it.name) ? '📄' : '📚');
     el.innerHTML = `<div class="th"><span class="ico">${icon}</span>${it.isDir ? '' : '<img alt="" decoding="async">'}${it.isDir || it.img || prefs.view === 'list' ? '' : '<span class="badge"></span>'}${pct ? `<span class="bar"><b style="width:${pct}%"></b></span>` : ''}</div>`
       + `<div class="nm">${esc(it.name)}</div>` + (prefs.view === 'list' ? `<div class="sz">${it.isDir ? '' : fmtSize(it.size)}</div>` : '');
@@ -256,7 +256,7 @@ async function showPreview(it){
   }
   const pr = progressOf(it.path);
   meta.push(fmtSize(it.size));
-  if (pr && pr.page > 0) { $('pvRead').textContent = t('이어 읽기 ({n}쪽부터)', { n: pr.page + 1 }); $('pvRestart').hidden = false; }
+  if (pr && pr.page > 0 && !pr.end) { $('pvRead').textContent = t('이어 읽기 ({n}쪽부터)', { n: pr.page + 1 }); $('pvRestart').hidden = false; }
   else $('pvRead').textContent = t('읽기');
   $('pvRead').disabled = false;
   $('pvMeta').textContent = meta.join(' · ');
@@ -268,7 +268,7 @@ async function showPreview(it){
     img.onload = () => { if (tk === pvToken) { img.classList.add('ok'); ph.hidden = true; } };
     img.src = v.url;
     if (v.pages) meta.push(pg(v.pages));
-    if (pr && pr.pages) meta.push(t('{n}쪽까지 읽음', { n: Math.min(pr.page + 1, pr.pages) }));
+    if (pr && pr.pages) meta.push(t('{n}쪽까지 읽음', { n: pr.end ? pr.pages : Math.min(pr.page + 1, pr.pages) }));
     $('pvMeta').textContent = meta.join(' · ');
   } catch (e) {
     if (tk === pvToken && !/cancel/.test(e.message)) ph.textContent = t('열 수 없는 파일:') + ' ' + t(errText(e));
@@ -414,7 +414,7 @@ async function openReader(path, { page, atName } = {}){
     const pr = progressOf(path);
     if (pr && pr.dir) prefs.dir = pr.dir;
     if (atName != null && info.pages) { const k = info.pages.indexOf(atName); if (k > 0) page = k; }
-    const start = page != null ? page : pr && pr.page < R.n ? pr.page : 0;
+    const start = page != null ? page : pr && !pr.end && pr.page < R.n ? pr.page : 0;   // 끝까지 본 파일은 첫 쪽부터
     $('rTitle').textContent = info.name;
     $('rSlider').max = R.n; $('endCard').hidden = true;
     R.siblings = await N.siblings(path, prefs.sort);
@@ -484,7 +484,7 @@ function updateItemBar(el, path){
   if (!pr || !pr.pages) { el.querySelector('.th .bar')?.remove(); return; }
   const th = el.querySelector('.th'); let bar = th.querySelector('.bar');
   if (!bar) { bar = document.createElement('span'); bar.className = 'bar'; bar.innerHTML = '<b></b>'; th.appendChild(bar); }
-  bar.firstChild.style.width = Math.min(100, Math.round((pr.page + 1) / pr.pages * 100)) + '%';
+  bar.firstChild.style.width = (pr.end ? 100 : Math.min(100, Math.round((pr.page + 1) / pr.pages * 100))) + '%';
 }
 
 // 한 쪽 불러와 해독까지 (화면에 붙이기 전에 끝내 두면 넘길 때 깜빡임이 없다)
@@ -584,7 +584,8 @@ function saveProgress(now = false){
     progTimer = 0;
     if (!R.book) return;
     const st = R.stat || {};
-    const entry = { path: R.path, name: R.book.name, page: R.shown[0] || 0, pages: R.n, time: Date.now(), dir: prefs.dir, size: st.size, mtime: st.mtime };
+    const end = R.n > 0 && R.shown[R.shown.length - 1] >= R.n - 1;   // 마지막 쪽까지 봤다 → 다음에 열면 첫 쪽부터
+    const entry = { path: R.path, name: R.book.name, page: R.shown[0] || 0, pages: R.n, ...(end ? { end: true } : {}), time: Date.now(), dir: prefs.dir, size: st.size, mtime: st.mtime };
     recent = [entry, ...recent.filter(r => r.path !== R.path)].slice(0, 200);
     saveRecent();
   };
